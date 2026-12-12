@@ -148,3 +148,29 @@ def seed_setlists(conn: psycopg.Connection, ids: dict, *, cluj_reactions: bool =
                          " VALUES (%s, %s, %s, %s, %s, false)",
                          (ids["concerts"]["ecou-cluj"], song_ids[ref], mean, n_clips, n_users))
     ids["songs"] = song_ids
+
+
+def seed_live_concert_and_teaser(conn: psycopg.Connection, ids: dict, *, target: str = "ecou-brasov") -> None:
+    """The live concert `ecou-demo` (D01 §1.3: filmed in December 2026, played before Cluj) and a ready teaser
+    made from its clips that promotes `target` (11 §5.3). The city of the live venue is a stand-in."""
+    venue = conn.execute(
+        "INSERT INTO venues (name, city, capacity_total, data_label) VALUES ('sala concertului live', 'București', 500,"
+        " 'real') RETURNING id").fetchone()[0]
+    ids["concerts"]["ecou-demo"] = conn.execute(
+        "INSERT INTO concerts (tour_id, venue_id, code, date, stage_time_local, status, uploads_open, data_label)"
+        " VALUES (%s, %s, 'ecou-demo', '2026-12-12', '20:00', 'today', true, 'real') RETURNING id",
+        (ids["tour"], venue)).fetchone()[0]
+    ids["teaser"] = conn.execute(
+        "INSERT INTO renders (concert_id, kind, target_concert_id, storage_key, width, height, duration_s, status)"
+        " VALUES (%s, 'teaser', %s, %s, 1080, 1920, 15, 'ready') RETURNING id",
+        (ids["concerts"]["ecou-demo"], ids["concerts"][target], "concerts/demo/renders/teaser.mp4")).fetchone()[0]
+
+
+def seed_zone_totals(conn: psycopg.Connection, ids: dict, day: date = date(2027, 2, 20)) -> None:
+    """The D01 §3.2 totals as one sales row per zone (the radar tests that need the daily CSV import it)."""
+    for code, zones in ZONE_TOTALS.items():
+        for zone, total in zones.items():
+            conn.execute(
+                "INSERT INTO ticket_sales (concert_id, date, zone_id, sold, source)"
+                " SELECT c.id, %s, z.id, %s, 'seed' FROM concerts c JOIN venue_zones z ON z.venue_id = c.venue_id"
+                " WHERE c.code = %s AND z.code = %s", (day, total, code, zone))

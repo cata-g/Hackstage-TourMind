@@ -90,19 +90,12 @@ async def patch_concert_costs(concert_id: UUID, body: CostsPatch, request: Reque
     return await service.concert_radar(conn, concert_id, _today(request))
 
 
-# The proposals graph and the decisions are #45; the permission check is already here (TC-TR-07).
-
-@router.post("/concerts/{concert_id}/proposals")
-async def create_proposals(concert_id: UUID, conn=Conn, user_id: UUID = CurrentUser) -> dict:
+@router.post("/concerts/{concert_id}/proposals", status_code=202)
+async def create_proposals(concert_id: UUID, request: Request, conn=Conn, user_id: UUID = CurrentUser) -> dict:
+    """Starts the `radar_proposals` graph (setlist + post); the proposals land in `approvals` (23 §10)."""
     await concert_access(conn, concert_id, user_id, TOUR_MANAGER)
-    raise HTTPException(501, detail="propunerile vin în #45")
-
-
-@router.post("/approvals/{approval_id}/decision")
-async def decide_approval(approval_id: UUID, conn=Conn, user_id: UUID = CurrentUser) -> dict:
-    cur = await conn.execute("SELECT concert_id FROM approvals WHERE id = %s", (approval_id,))
-    row = await cur.fetchone()
-    if row is None:
-        raise HTTPException(404, detail="nu există")
-    await concert_access(conn, row[0], user_id, TOUR_MANAGER)
-    raise HTTPException(501, detail="deciziile vin în #45")
+    payload = {"concert_id": str(concert_id), "trigger": "manual", "today": _today(request).isoformat(),
+               "requested_by": str(user_id)}
+    async with conn.transaction():
+        job_id = await aenqueue(conn, "radar_proposals", payload, concert_id=concert_id)
+    return {"job_id": job_id}

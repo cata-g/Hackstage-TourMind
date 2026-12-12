@@ -148,6 +148,8 @@ paths:
       tags:
       - radar
       summary: Create Proposals
+      description: Starts the `radar_proposals` graph (setlist + post); the proposals
+        land in `approvals` (23 §10).
       operationId: create_proposals_api_concerts__concert_id__proposals_post
       parameters:
       - name: concert_id
@@ -158,7 +160,7 @@ paths:
           format: uuid
           title: Concert Id
       responses:
-        '200':
+        '202':
           description: Successful Response
           content:
             application/json:
@@ -176,9 +178,9 @@ paths:
   /api/approvals/{approval_id}/decision:
     post:
       tags:
-      - radar
-      summary: Decide Approval
-      operationId: decide_approval_api_approvals__approval_id__decision_post
+      - approvals
+      summary: Decide
+      operationId: decide_api_approvals__approval_id__decision_post
       parameters:
       - name: approval_id
         in: path
@@ -187,6 +189,12 @@ paths:
           type: string
           format: uuid
           title: Approval Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
       responses:
         '200':
           description: Successful Response
@@ -195,8 +203,7 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-                title: Response Decide Approval Api Approvals  Approval Id  Decision
-                  Post
+                title: Response Decide Api Approvals  Approval Id  Decision Post
         '422':
           description: Validation Error
           content:
@@ -283,6 +290,31 @@ components:
       additionalProperties: false
       type: object
       title: CostsPatch
+    Decision:
+      properties:
+        decision:
+          type: string
+          enum:
+          - approve
+          - edit
+          - reject
+          title: Decision
+        edited_payload:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Edited Payload
+        comment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Comment
+      additionalProperties: false
+      type: object
+      required:
+      - decision
+      title: Decision
     HTTPValidationError:
       properties:
         detail:

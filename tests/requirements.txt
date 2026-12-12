@@ -1,3 +1,4 @@
 -r ../services/api/requirements.txt
+-r ../services/worker/requirements.txt
 pytest==8.3.5
 httpx==0.28.1
