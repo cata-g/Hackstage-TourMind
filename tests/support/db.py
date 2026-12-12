@@ -21,6 +21,20 @@ def apply_schema(conn: psycopg.Connection) -> None:
         conn.execute(f.read_text(encoding="utf-8"))
 
 
+def make_concert(conn: psycopg.Connection) -> str:
+    """Inserts a minimal tour + venue + concert (jobs.concert_id is a foreign key) and returns the concert id."""
+    tour = conn.execute("INSERT INTO tours (name, artist_name) VALUES ('Test', 'Test') RETURNING id").fetchone()[0]
+    venue = conn.execute(
+        "INSERT INTO venues (name, city, capacity_total, data_label) VALUES ('Test', 'Test', 100, 'demonstrativ') RETURNING id"
+    ).fetchone()[0]
+    concert = conn.execute(
+        "INSERT INTO concerts (tour_id, venue_id, code, date, stage_time_local, status, data_label)"
+        " VALUES (%s, %s, %s, '2027-02-27', '21:00', 'planned', 'demonstrativ') RETURNING id",
+        (tour, venue, f"test-{uuid.uuid4().hex[:8]}"),
+    ).fetchone()[0]
+    return str(concert)
+
+
 @pytest.fixture(scope="module")
 def db_url():
     name = f"tourmind_t_{uuid.uuid4().hex[:8]}"

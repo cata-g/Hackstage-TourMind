@@ -4,7 +4,6 @@ import json
 import socket
 import threading
 import time
-import uuid
 
 import httpx
 import psycopg
@@ -14,7 +13,7 @@ from tourmind_common import jobs
 
 from app.config import Settings
 from app.main import create_app
-from tests.support.db import db_url  # noqa: F401  (fixture)
+from tests.support.db import db_url, make_concert  # noqa: F401  (fixture)
 
 pytestmark = pytest.mark.integration
 
@@ -51,7 +50,8 @@ def _events(lines):
 
 
 def test_sse_streams_job_status_changes_for_the_concert(db_url, api_url):
-    concert, other = str(uuid.uuid4()), str(uuid.uuid4())
+    with psycopg.connect(db_url, autocommit=True) as conn:
+        concert, other = make_concert(conn), make_concert(conn)
     with httpx.Client(timeout=5) as client, \
             client.stream("GET", f"{api_url}/api/events", params={"concert_id": concert}) as resp:
         assert resp.status_code == 200
