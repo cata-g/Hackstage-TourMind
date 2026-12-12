@@ -92,6 +92,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/fan/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Fan Session
+         * @description QR → consent → personal token (32 random bytes; only its SHA-256 is stored).
+         */
+        post: operations["create_fan_session_api_fan_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/fan/{fan_token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Fan
+         * @description The fan's own files, statuses and personal results; never another fan's.
+         */
+        get: operations["get_fan_api_fan__fan_token__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete Fan
+         * @description „Șterge materialele mele” (01 §5): rows, MinIO objects and personal renders; official renders that used
+         *     the fan's media get `needs_rerender` (ROL-15).
+         */
+        delete: operations["delete_fan_api_fan__fan_token__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/songs/{song_id}/reference": {
         parameters: {
             query?: never;
@@ -435,6 +480,25 @@ export interface components {
             /** Comment */
             comment?: string | null;
         };
+        /** FanSessionIn */
+        FanSessionIn: {
+            /** Concert Code */
+            concert_code: string;
+            /**
+             * Consent Processing
+             * @constant
+             */
+            consent_processing: true;
+            /**
+             * Consent Promo
+             * @default false
+             */
+            consent_promo: boolean;
+            /** Consent Version */
+            consent_version: string;
+            /** Email */
+            email?: string | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -630,6 +694,103 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    create_fan_session_api_fan_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FanSessionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_fan_api_fan__fan_token__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_fan_api_fan__fan_token__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fan_token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

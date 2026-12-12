@@ -1,5 +1,6 @@
 fastapi==0.115.12
 uvicorn[standard]==0.34.2
+pydantic==2.14.4  # pinned: contracts/api/openapi.yaml is generated from it (make check-types)
 pydantic-settings==2.9.1
 psycopg[binary]==3.2.9
 psycopg-pool==3.2.6
