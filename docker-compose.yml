@@ -61,16 +61,30 @@ services:
     image: axllent/mailpit:v1.24
     ports: ["8025:8025", "1025:1025"]
 
-  api:
+  # one-shot: applies contracts/db/migrations before api and worker start (make migrate does the same from the host)
+  migrate:
     build:
       context: services/api
       additional_contexts: &shared-contexts
         packages: packages
         contracts: contracts
     <<: *app-env
-    ports: ["8000:8000"]
+    command: ["python", "/repo/scripts/migrate.py"]
+    volumes:
+      - ./scripts:/repo/scripts:ro
+      - ./contracts:/repo/contracts:ro
     depends_on:
       postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    build:
+      context: services/api
+      additional_contexts: *shared-contexts
+    <<: *app-env
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
       minio-init: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
@@ -84,7 +98,7 @@ services:
       additional_contexts: *shared-contexts
     <<: *app-env
     depends_on:
-      postgres: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
       minio-init: { condition: service_completed_successfully }
 
   video:
