@@ -3,6 +3,137 @@ info:
   title: TourMind API
   version: 0.1.0
 paths:
+  /api/auth/login:
+    post:
+      tags:
+      - auth
+      summary: Login
+      operationId: login_api_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Login Api Auth Login Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/auth/logout:
+    post:
+      tags:
+      - auth
+      summary: Logout
+      operationId: logout_api_auth_logout_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Logout Api Auth Logout Post
+  /api/me:
+    get:
+      tags:
+      - auth
+      summary: Get Me
+      operationId: get_me_api_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Get Me Api Me Get
+  /api/tours/{tour_id}/members:
+    post:
+      tags:
+      - auth
+      summary: Add Tour Member
+      operationId: add_tour_member_api_tours__tour_id__members_post
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMemberIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Add Tour Member Api Tours  Tour Id  Members Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/demo/switch-role:
+    post:
+      tags:
+      - auth
+      summary: Demo Switch Role
+      description: Switches the session role for live demo presentation; answers 404
+        when `DEMO_MODE` is off (01 §10).
+      operationId: demo_switch_role_api_demo_switch_role_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                role:
+                  anyOf:
+                  - type: string
+                    enum:
+                    - tour_manager
+                    - artist
+                    - crew
+                    - label
+                    - photographer
+                  - type: 'null'
+                  title: Role
+              additionalProperties: false
+              type: object
+              required:
+              - role
+              title: SwitchRoleIn
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Demo Switch Role Api Demo Switch Role Post
   /api/tours/{tour_id}/ticket-sales:
     post:
       tags:
@@ -256,6 +387,41 @@ paths:
                 title: Response Health Api Health Get
 components:
   schemas:
+    AddMemberIn:
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          minLength: 3
+          title: Email
+        role:
+          type: string
+          enum:
+          - tour_manager
+          - artist
+          - crew
+          - label
+          - photographer
+          title: Role
+        name:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Name
+        password:
+          anyOf:
+          - type: string
+            maxLength: 256
+            minLength: 1
+          - type: 'null'
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - role
+      title: AddMemberIn
     CostsPatch:
       properties:
         cost_total_ron:
@@ -263,6 +429,7 @@ components:
           - type: number
             minimum: 0.0
           - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Cost Total Ron
         ticket_price_ron:
@@ -270,6 +437,7 @@ components:
           - type: number
             exclusiveMinimum: 0.0
           - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Ticket Price Ron
         fees_pct:
@@ -278,6 +446,7 @@ components:
             exclusiveMaximum: 1.0
             minimum: 0.0
           - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,1}|(?=[\d.]{1,6}0*$)\d{0,1}\.\d{0,4}0*$)
           - type: 'null'
           title: Fees Pct
       additionalProperties: false
@@ -292,6 +461,24 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
+    LoginIn:
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          minLength: 3
+          title: Email
+        password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginIn
     ValidationError:
       properties:
         loc:
