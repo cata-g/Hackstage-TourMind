@@ -54,3 +54,7 @@ Imaginea oficială `minio/minio` nu mai e publicată pe Docker Hub, quay.io cere
 ## Timpi măsurați
 
 Se completează din `make perf` ([00 §11](prd/00-overview.md)).
+
+| Test | Rezultat | Condiții |
+|---|---|---|
+| `TC-TMI-27`: un clip de 30 s, de la `ingest_media` la ferestrele de semnale (limită: 60 s) | **3,1 s** | clip sintetic 320×240, laptop de dezvoltare, 16 nuclee. **De remăsurat cu footage real de telefon (1080p/4K) pe laptopul de demo**: transcodarea proxy-ului domină |
