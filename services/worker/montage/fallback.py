@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Mapping
 
-from worker.montage.validate import Report, shots_of, validate
+from montage.validate import Report, covered_slots, shots_of, validate
 
 SAME_MEDIA_PENALTY = 0.3
 SAME_SHOT_PENALTY = 0.1
@@ -68,7 +68,7 @@ class _Plan:
         self.input = director_input
         self.mode = director_input["mode"]
         by_slot = director_input["candidates"]
-        self.slots = sorted(s["slot"] for s in director_input["slots"])
+        self.slots = covered_slots(director_input)
         self.section = {s["slot"]: s["section"] for s in director_input["slots"]}
         self.cands = {slot: by_slot[str(slot)] for slot in self.slots}
         self.base = {slot: [score(c, self.section[slot], self.mode) for c in self.cands[slot]] for slot in self.slots}

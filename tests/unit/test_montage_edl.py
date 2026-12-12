@@ -4,8 +4,8 @@ import pytest
 from llm import FakeLLM, schema_errors
 
 from tests.support.montage_inputs import CHORUS_START_T, ana_input, mini_input, pick, uid
-from worker.montage.director import direct, load_schema
-from worker.montage.edl import EdlContext, build_edl, slot_seconds
+from montage.director import direct, load_schema
+from montage.edl import EdlContext, build_edl, slot_seconds
 
 CONCERT, FAN = uid("concert"), uid("fan-ana")
 TARGET = {"width": 1080, "height": 1920, "fps": 30, "min_duration_s": 30, "max_duration_s": 60}
@@ -68,13 +68,13 @@ def test_photos_have_no_cut_point_and_videos_do():
 
 def test_the_row_records_how_it_was_made():
     inp, people = ana_input()
-    from worker.montage.fallback import rule_based
+    from montage.fallback import rule_based
     by_model = build_edl(inp, direct(inp, FakeLLM(rule_based(inp, participants=people)[0]), participants=people),
                          context(inp))
     assert (by_model.model, by_model.fallback_used, by_model.prompt_version) == ("FakeLLM", False, "director_v1")
     by_rules = build_edl(inp, direct(inp, FakeLLM.invalid(2), participants=people), context(inp))
     assert (by_rules.model, by_rules.fallback_used) == (None, True)
-    assert by_rules.validation["ok"] is True and set(by_rules.validation) == {"ok", "blocking", "warnings", "skipped"}
+    assert by_rules.validation["ok"] is True and set(by_rules.validation) == {"ok", "blocking", "warnings", "skipped", "uncovered_slots"}
 
 
 def test_soundtrack_results_are_timed_by_the_beats_and_need_explicit_cut_points():

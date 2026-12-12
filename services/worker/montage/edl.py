@@ -9,8 +9,8 @@ from typing import Mapping
 
 from llm import schema_errors
 
-from worker.montage.director import DirectorResult, load_schema
-from worker.montage.validate import resolve, shots_of
+from montage.director import DirectorResult, load_schema
+from montage.validate import resolve, shots_of
 
 DECIMALS = 3
 
@@ -54,9 +54,16 @@ def build_edl(director_input: dict, result: DirectorResult, ctx: EdlContext) -> 
     if v1:
         raise ValueError("cannot build an EDL from an output that breaks V1: " + "; ".join(v.text() for v in v1))
     meta = {s["slot"]: s for s in director_input["slots"]}
-    shots, clock = [], 0.0
+    # a slot without candidates is a gap: later shots keep their real place on the clock, so sound and picture stay
+    # together (a live-sound result is cut from the concert, 11 §9). The renderer (#28) fills the gap.
+    clock_at, elapsed = {}, 0.0
+    for slot in sorted(meta):
+        clock_at[slot] = elapsed
+        elapsed += slot_seconds(director_input, meta[slot])
+    shots = []
     for shot in shots_of(director_input, chosen):
         first = meta[shot.slots[0]]
+        clock = clock_at[shot.slots[0]]
         duration = sum(slot_seconds(director_input, meta[s]) for s in shot.slots)
         src_in = None
         if shot.cand["type"] == "video":
@@ -72,7 +79,6 @@ def build_edl(director_input: dict, result: DirectorResult, ctx: EdlContext) -> 
         shots.append({"kind": shot.cand["type"], "media_id": shot.media, "slots": list(shot.slots),
                       "section": shot.section, "start_s": round(clock, DECIMALS),
                       "duration_s": round(duration, DECIMALS), "src_in_s": src_in, "effect": shot.effect})
-        clock += duration
     edl: dict = {"mode": director_input["mode"], "kind": director_input["output"], "concert_id": ctx.concert_id,
                  "fan_id": ctx.fan_id, "target_concert_id": ctx.target_concert_id, "target": dict(ctx.target),
                  "segment": ctx.segment, "audio": dict(ctx.audio), "shots": shots}

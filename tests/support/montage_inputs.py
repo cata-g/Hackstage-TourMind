@@ -39,7 +39,7 @@ def _candidates(frames: list[Frame], slot: int, rng: random.Random, reaction: fl
 
 def _rank(cands: list[dict], section: str, mode: str, keep: int = 5) -> list[dict]:
     """Best first by the 11 §6 score, at most `keep`; the best own candidate always stays (mode fan)."""
-    from worker.montage.fallback import score
+    from montage.fallback import score
     ranked = sorted(cands, key=lambda c: -score(c, section, mode))
     top = ranked[:keep]
     if mode == "fan" and not any(c["own"] for c in top):

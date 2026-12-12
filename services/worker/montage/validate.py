@@ -5,6 +5,9 @@ Readings of 11 §7.4 that the text leaves open (also listed in the PR):
 - a "shot" is a run of consecutive slots with the same `cand` (11 §5.5: same frame = one shot), so the same media
   used again later, or through another `cand`, is a new shot (V4);
 - V3 "the fan's usable frames": every own *media* that appears in the candidate lists;
+- a slot with no candidates (`candidates` has no entry for it, 11 §4 `uncovered_slots` of the graph) is not asked of the
+  model and is no violation: nobody can be chosen there. It is listed in `Report.uncovered_slots`; shares (V3, V6) are
+  computed over the slots that have candidates;
 - V5 needs to know who filmed what, which `director_input` does not carry (ids only): the caller passes
   `participants` (media -> participant); without it V5 is reported as skipped, never silently passed.
 """
@@ -55,6 +58,7 @@ class Violation:
 class Report:
     violations: list[Violation] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)  # rules that could not be evaluated, with the reason
+    uncovered_slots: list[int] = field(default_factory=list)  # no candidate at all: left as gaps in the EDL
 
     @property
     def blocking(self) -> list[Violation]:
@@ -75,7 +79,8 @@ class Report:
     def to_json(self) -> dict:
         """Stored in `edl.validation`."""
         return {"ok": self.ok, "blocking": [v.to_json() for v in self.blocking],
-                "warnings": [v.to_json() for v in self.warnings], "skipped": list(self.skipped)}
+                "warnings": [v.to_json() for v in self.warnings], "skipped": list(self.skipped),
+                "uncovered_slots": list(self.uncovered_slots)}
 
 
 @dataclass(frozen=True)
@@ -102,11 +107,22 @@ def candidates_by_slot(director_input: dict) -> dict[int, dict[str, dict]]:
     return {int(slot): {c["cand"]: c for c in cands} for slot, cands in director_input["candidates"].items()}
 
 
+def covered_slots(director_input: dict) -> list[int]:
+    """The slots that have at least one candidate, in order."""
+    have = {int(slot) for slot, cands in director_input["candidates"].items() if cands}
+    return sorted(s["slot"] for s in director_input["slots"] if s["slot"] in have)
+
+
+def uncovered_slots(director_input: dict) -> list[int]:
+    covered = set(covered_slots(director_input))
+    return sorted(s["slot"] for s in director_input["slots"] if s["slot"] not in covered)
+
+
 def resolve(director_input: dict, output: dict) -> tuple[dict[int, tuple[dict, dict]], list[Violation]]:
     """V1: exactly one existing candidate for each slot. Returns {slot: (assignment, candidate)} for the slots
     that resolve, plus the V1 violations; the other rules only look at what resolves."""
     by_slot = candidates_by_slot(director_input)
-    slots = {s["slot"] for s in director_input["slots"]}
+    slots = set(covered_slots(director_input))
     violations: list[Violation] = []
     seen: dict[int, list[dict]] = {}
     for a in output.get("assignments", []):
@@ -126,7 +142,7 @@ def resolve(director_input: dict, output: dict) -> tuple[dict[int, tuple[dict, d
             continue
         chosen[slot] = (got[0], cand)
     for slot in sorted(set(seen) - slots):
-        violations.append(Violation("V1", "slot inexistent în grilă", slot=slot))
+        violations.append(Violation("V1", "slot inexistent în grilă sau fără candidați", slot=slot))
     return chosen, violations
 
 
@@ -146,13 +162,15 @@ def shots_of(director_input: dict, chosen: Mapping[int, tuple[dict, dict]]) -> l
 
 
 def _beats(director_input: dict) -> dict[int, int]:
-    return {s["slot"]: s["beats"] for s in director_input["slots"]}
+    """Beats of the slots that have candidates: the montage's duration for V3 and V6."""
+    covered = set(covered_slots(director_input))
+    return {s["slot"]: s["beats"] for s in director_input["slots"] if s["slot"] in covered}
 
 
 def validate(director_input: dict, output: dict, *, participants: Mapping[str, str] | None = None) -> Report:
     """V1-V7 on the director's output. `participants` maps media -> participant, for V5."""
     rules = director_input["rules"]
-    report = Report()
+    report = Report(uncovered_slots=uncovered_slots(director_input))
     chosen, v1 = resolve(director_input, output)
     report.violations += v1
     by_slot = candidates_by_slot(director_input)

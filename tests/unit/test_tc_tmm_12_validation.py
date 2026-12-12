@@ -3,8 +3,8 @@ the slot or the media concerned (11 §7.4)."""
 import pytest
 
 from tests.support.montage_inputs import ana_input, mini_input, pick, tour_input
-from worker.montage.fallback import rule_based
-from worker.montage.validate import allowed_effects, validate
+from montage.fallback import rule_based
+from montage.validate import allowed_effects, validate
 
 
 def rules_of(report):

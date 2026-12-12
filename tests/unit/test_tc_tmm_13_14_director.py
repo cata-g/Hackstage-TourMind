@@ -7,9 +7,9 @@ import pytest
 from llm import FakeLLM
 
 from tests.support.montage_inputs import ana_input, mini_input, tour_input
-from worker.montage.director import PROMPT_VERSION, DirectorResult, build_prompt, direct
-from worker.montage.fallback import rule_based
-from worker.montage.validate import validate
+from montage.director import PROMPT_VERSION, DirectorResult, build_prompt, direct
+from montage.fallback import rule_based
+from montage.validate import validate
 
 
 @pytest.fixture(scope="module")

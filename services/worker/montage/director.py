@@ -13,8 +13,8 @@ from typing import Mapping
 
 from llm import LLMClient, retry_then_fallback, schema_errors
 
-from worker.montage.fallback import rule_based
-from worker.montage.validate import Report, validate
+from montage.fallback import rule_based
+from montage.validate import Report, covered_slots, validate
 
 PROMPT_VERSION = "director_v1"
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -29,7 +29,7 @@ OUTPUT_DESCRIPTION = {
 def _contracts_dir() -> Path:
     if os.environ.get("CONTRACTS_DIR"):
         return Path(os.environ["CONTRACTS_DIR"])
-    return Path(__file__).resolve().parents[4] / "contracts"
+    return Path(__file__).resolve().parents[3] / "contracts"
 
 
 def load_schema(name: str) -> dict:
@@ -73,6 +73,11 @@ def direct(director_input: dict, llm: LLMClient | None, *, rules: Mapping | None
     bad = schema_errors(inp, load_schema("director_input"))
     if bad:
         raise ValueError("director input invalid: " + "; ".join(bad[:5]))
+    covered = covered_slots(inp)
+    if not covered:
+        raise ValueError("no slot has candidates: there is nothing to direct")
+    # slots nobody covers are not asked of the model; they stay gaps in the EDL (see validate.py)
+    askable = {**inp, "slots": [s for s in inp["slots"] if s["slot"] in set(covered)]}
 
     def fallback() -> dict:
         return rule_based(inp, participants=participants)[0]
@@ -84,7 +89,7 @@ def direct(director_input: dict, llm: LLMClient | None, *, rules: Mapping | None
     schema = load_schema("director_output")
 
     def ask(feedback: list[str] | None) -> dict:
-        return _sorted(llm.complete_json(build_prompt(inp, feedback), schema, prompt_version=PROMPT_VERSION))
+        return _sorted(llm.complete_json(build_prompt(askable, feedback), schema, prompt_version=PROMPT_VERSION))
 
     def check(answer: dict) -> list[str]:
         return validate(inp, answer, participants=participants).errors()
