@@ -30,11 +30,11 @@
 <body>
 <main>
   <h1>Test aftermovie · Tour Memory</h1>
-  <p class="lead">Pagină de dev (DEV_TOOLS=1). Piesa de studio + clipuri filmate pe ea → procesare reală → aftermovie.</p>
+  <p class="lead">Pagină de dev (DEV_TOOLS=1). Coloana sonoră + clipuri și poze din concert → procesare reală → aftermovie pe beat-urile piesei, cu sunetul clipurilor tăiat.</p>
 
   <section>
     <h2>1. Piesa și clipurile</h2>
-    <label for="song">Piesa de studio (WAV, recomandat; aceeași piesă pe care au fost filmate clipurile)</label>
+    <label for="song">Coloana sonoră a aftermovie-ului (WAV)</label>
     <input type="file" id="song" accept=".wav,audio/wav">
     <label for="clips">Clipuri și poze (.mp4, .mov, .jpg, .jpeg, .heic, .png)</label>
     <input type="file" id="clips" multiple accept=".mp4,.mov,.jpg,.jpeg,.heic,.png,video/*,image/*">
@@ -131,16 +131,17 @@ async function poll() {
     $("songState").innerHTML = s.song_analysed ? `<span class="ok">Piesa analizată</span>${s.bpm ? " · " + s.bpm.toFixed(0) + " BPM" : ""}` : `<span class="muted">Se analizează piesa…</span>`;
     $("media").innerHTML = s.media.map((m) => `<tr><td>${m.name}</td><td>${m.type}</td><td>${placement(m)}</td><td>${m.windows || ""}</td></tr>`).join("");
     const busy = s.media.some((m) => ["uploaded", "processing"].includes(m.status));
-    const placed = s.media.filter((m) => m.status === "placed").length;
-    $("generate").disabled = busy || !s.song_analysed || !placed;
+    // the aftermovie lays any processed clip or photo on the soundtrack; placement only feeds the statistics
+    const usable = s.media.filter((m) => ["placed", "unplaced"].includes(m.status) && m.windows).length;
+    $("generate").disabled = busy || !s.song_analysed || !usable;
     if (s.renders.length) {
       $("renders").innerHTML = s.renders.map((r) => {
         if (r.status === "failed") return `<p><b>${r.kind}</b>: <span class="bad">eșuat</span> · ${r.error || ""}</p>`;
         if (!r.url) return `<p><b>${r.kind}</b>: <span class="muted">${r.status}… (randarea durează câteva minute)</span></p>`;
         return `<p><b>${r.kind}</b>: <span class="ok">${r.status}</span> · ${r.width}×${r.height} · ${(r.duration_s || 0).toFixed(0)} s${r.rule_based ? " · regizor: varianta pe reguli" : ""} · <a href="${r.url}" style="color:var(--acc)">descarcă</a></p><video controls src="${r.url}"></video>`;
       }).join("");
-    } else if (!busy && placed) {
-      $("renders").textContent = `${placed} fișiere plasate. Poți genera aftermovie-ul.`;
+    } else if (!busy && usable) {
+      $("renders").textContent = `${usable} fișiere procesate. Poți genera aftermovie-ul.`;
     }
     const rendering = s.renders.some((r) => ["queued", "rendering"].includes(r.status));
     if (busy || !s.song_analysed || rendering) timer = setTimeout(poll, 2000);
