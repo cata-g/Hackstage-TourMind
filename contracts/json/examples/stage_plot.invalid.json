@@ -1,0 +1,37 @@
+{
+  "elements": [
+    {
+      "id": "drums",
+      "kind": "drums",
+      "label": "Tobe (praticabil 2×2 m)",
+      "x_m": 6.0,
+      "y_m": 5.2,
+      "status": "green",
+      "check_ids": [
+        "00000000-0000-4000-8000-000000000101"
+      ]
+    },
+    {
+      "id": "mon5",
+      "kind": "monitor",
+      "label": "Monitor 5",
+      "x_m": 6.0,
+      "y_m": 3.9,
+      "status": "red",
+      "check_ids": [
+        "00000000-0000-4000-8000-000000000102"
+      ]
+    },
+    {
+      "id": "power-sl",
+      "kind": "power",
+      "label": "32 A · stânga scenei",
+      "x_m": 0.6,
+      "y_m": 6.3,
+      "status": "red",
+      "check_ids": [
+        "00000000-0000-4000-8000-000000000103"
+      ]
+    }
+  ]
+}

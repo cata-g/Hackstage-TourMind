@@ -1,0 +1,59 @@
+{
+  "concert": {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "city": "Cluj-Napoca",
+    "venue": "Hala Someș",
+    "date": "2027-02-27",
+    "data_label": "demonstrativ"
+  },
+  "kpis": {
+    "tickets_sold": 1200,
+    "participants": 186,
+    "participants_pct": 15.5,
+    "clips": 412,
+    "photos": 960,
+    "synced_pct": 94.4,
+    "coverage_pct": 79.9,
+    "mean_reaction": 0.62
+  },
+  "songs": [
+    {
+      "position": 9,
+      "title": "Ecou",
+      "mean": 0.88,
+      "peak": 0.96,
+      "t_peak": 2710,
+      "n_clips": 46,
+      "n_users": 33,
+      "insufficient": false
+    }
+  ],
+  "moment_of_night": {
+    "song": "Ecou",
+    "section": "chorus",
+    "t": 2710,
+    "reaction": 0.96
+  },
+  "top": [
+    "Acasă",
+    "Ecou",
+    "Foc"
+  ],
+  "weakest": [
+    "Liniște",
+    "Scrisoare"
+  ],
+  "weakest_consecutive": true,
+  "issues": [
+    {
+      "time": "15:40",
+      "severity": "major",
+      "text": "Al treilea circuit de 32 A adus de sală abia la 15:40"
+    },
+    {
+      "time": "16:42",
+      "severity": "minor",
+      "text": "Monitorul 3 a pocnit la soundcheck, schimbat"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "assignments": [
+    {
+      "slot": 0,
+      "cand": "c1",
+      "effect": "none"
+    },
+    {
+      "slot": 1,
+      "cand": "c2",
+      "effect": "zoom_in"
+    }
+  ],
+  "notes": "Deschid cu Ana în refren, apoi scena largă pe drop."
+}

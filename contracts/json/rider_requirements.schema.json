@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rider_requirements.schema.json",
+  "title": "Rider requirements (21 §5.1)",
+  "description": "What the LLM extracts from the rider PDF tables and text. Checked by code (channels 1..n, no gaps or duplicates), then normalized and merged into rider_items.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requirements"],
+  "properties": {
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["category", "item", "qty", "brought_by_band", "source_page"],
+        "properties": {
+          "category": {
+            "enum": ["mic", "di", "monitor", "iem", "backline", "riser", "stage", "power", "foh", "lighting", "hospitality", "other"],
+            "description": "The same values as rider_items.category and venue_equipment.category"
+          },
+          "item": { "type": "string", "minLength": 1, "description": "As written in the rider, e.g. \"Shure KSM9\"" },
+          "qty": { "type": "integer", "minimum": 1 },
+          "channel": { "type": ["string", "null"], "description": "Input list channels, e.g. \"12\" or \"8-10, 15-16\"" },
+          "spec": {
+            "type": ["object", "null"],
+            "additionalProperties": false,
+            "required": ["min_w_m", "min_d_m"],
+            "description": "Minimum dimensions for stage and riser, metres",
+            "properties": {
+              "min_w_m": { "type": "number", "exclusiveMinimum": 0 },
+              "min_d_m": { "type": "number", "exclusiveMinimum": 0 }
+            }
+          },
+          "notes": { "type": ["string", "null"] },
+          "brought_by_band": { "type": "boolean" },
+          "source_page": { "type": "integer", "minimum": 1, "description": "PDF page the requirement comes from" }
+        }
+      }
+    }
+  }
+}

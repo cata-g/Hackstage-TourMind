@@ -1,0 +1,62 @@
+{
+  "mode": "fan",
+  "kind": "personal_clip",
+  "concert_id": "00000000-0000-4000-8000-000000000001",
+  "fan_id": "00000000-0000-4000-8000-000000000002",
+  "target_concert_id": null,
+  "target": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "min_duration_s": 30,
+    "max_duration_s": 60
+  },
+  "segment": {
+    "song_id": "00000000-0000-4000-8000-000000000009",
+    "start_s": 2671.0,
+    "end_s": 2716.0
+  },
+  "audio": {
+    "source": "studio",
+    "key": "reference/00000000-0000-4000-8000-000000000009/ecou.wav",
+    "media_id": null,
+    "start_s": 41.2,
+    "duration_s": 45.0,
+    "gain_db": -1.5
+  },
+  "shots": [
+    {
+      "kind": "video",
+      "media_id": "00000000-0000-4000-8000-000000000017",
+      "slots": [
+        0
+      ],
+      "section": "chorus",
+      "start_s": 0.0,
+      "duration_s": 1.93,
+      "src_in_s": 12.4,
+      "effect": "none"
+    },
+    {
+      "kind": "photo",
+      "media_id": "00000000-0000-4000-8000-000000000030",
+      "slots": [
+        1
+      ],
+      "section": "chorus",
+      "start_s": 1.93,
+      "duration_s": 0.97,
+      "src_in_s": null,
+      "effect": "ken_burns"
+    }
+  ],
+  "cards": {
+    "outro": {
+      "lines": [
+        "Ecou · Artist X",
+        "Cluj · 27.02.2027"
+      ],
+      "duration_s": 2.5
+    }
+  }
+}

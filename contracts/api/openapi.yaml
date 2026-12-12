@@ -134,6 +134,267 @@ paths:
                 additionalProperties: true
                 type: object
                 title: Response Demo Switch Role Api Demo Switch Role Post
+  /api/songs/{song_id}/reference:
+    post:
+      tags:
+      - memory
+      summary: Upload Reference
+      description: Reference WAV (+ optional manual sections, 02 §5.5) → MinIO, then
+        `analyze_song` (TMI-01). Tour manager only.
+      operationId: upload_reference_api_songs__song_id__reference_post
+      parameters:
+      - name: song_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Song Id
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_upload_reference_api_songs__song_id__reference_post'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/performed:
+    put:
+      tags:
+      - memory
+      summary: Put Performed
+      description: Song starts entered by the tour manager (TMI-08); placed media
+        follow the new starts.
+      operationId: put_performed_api_concerts__concert_id__performed_put
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerformedIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/recompute-reactions:
+    post:
+      tags:
+      - memory
+      summary: Recompute Reactions
+      description: 'On-demand recalculation (10 §10, TMI-11). Demonstrative concerts
+        keep the seeded curve: 409.'
+      operationId: recompute_reactions_api_concerts__concert_id__recompute_reactions_post
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/reactions:
+    get:
+      tags:
+      - memory
+      summary: Get Reactions
+      description: '`reaction_timeline` (every 10 s) and `reactions` (per song) for
+        the report (20, 23).'
+      operationId: get_reactions_api_concerts__concert_id__reactions_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/ingest:
+    get:
+      tags:
+      - ingest
+      summary: Ingest Panel
+      description: 'Processing figures and coverage per song. Demonstrative concerts
+        have no media: their figures come from
+
+        `concerts.demo_stats` (02 §5.6) and are labelled as such.'
+      operationId: ingest_panel_api_concerts__concert_id__ingest_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/media:
+    get:
+      tags:
+      - ingest
+      summary: List Media
+      description: Media of a concert. The artist only sees what has the optional
+        consent (01 §5, §8); the filter is in SQL.
+      operationId: list_media_api_concerts__concert_id__media_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      - name: song_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Song Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - uploaded
+            - processing
+            - placed
+            - unplaced
+            - failed
+            - duplicate
+            type: string
+          - type: 'null'
+          title: Status
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fan
+            - pro
+            - team
+            type: string
+          - type: 'null'
+          title: Source
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 200
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/media/{media_id}:
+    patch:
+      tags:
+      - ingest
+      summary: Hide Media
+      description: A hidden media no longer enters any montage but stays in the reaction
+        statistics (01 §7).
+      operationId: hide_media_api_media__media_id__patch
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Media Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HideBody'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/tours/{tour_id}/ticket-sales:
     post:
       tags:
@@ -429,6 +690,22 @@ components:
       - email
       - role
       title: AddMemberIn
+    Body_upload_reference_api_songs__song_id__reference_post:
+      properties:
+        file:
+          type: string
+          format: binary
+          title: File
+        sections:
+          anyOf:
+          - type: string
+            format: binary
+          - type: 'null'
+          title: Sections
+      type: object
+      required:
+      - file
+      title: Body_upload_reference_api_songs__song_id__reference_post
     CostsPatch:
       properties:
         cost_total_ron:
@@ -436,7 +713,6 @@ components:
           - type: number
             minimum: 0.0
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Cost Total Ron
         ticket_price_ron:
@@ -444,7 +720,6 @@ components:
           - type: number
             exclusiveMinimum: 0.0
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Ticket Price Ron
         fees_pct:
@@ -453,7 +728,6 @@ components:
             exclusiveMaximum: 1.0
             minimum: 0.0
           - type: string
-            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,1}|(?=[\d.]{1,6}0*$)\d{0,1}\.\d{0,4}0*$)
           - type: 'null'
           title: Fees Pct
       additionalProperties: false
@@ -493,6 +767,15 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
+    HideBody:
+      properties:
+        hidden:
+          type: boolean
+          title: Hidden
+      type: object
+      required:
+      - hidden
+      title: HideBody
     LoginIn:
       properties:
         email:
@@ -511,6 +794,43 @@ components:
       - email
       - password
       title: LoginIn
+    PerformedIn:
+      properties:
+        songs:
+          items:
+            $ref: '#/components/schemas/PerformedSongIn'
+          type: array
+          minItems: 1
+          title: Songs
+      type: object
+      required:
+      - songs
+      title: PerformedIn
+    PerformedSongIn:
+      properties:
+        position:
+          type: integer
+          minimum: 1.0
+          title: Position
+        song_id:
+          type: string
+          format: uuid
+          title: Song Id
+        start_t:
+          type: number
+          minimum: 0.0
+          title: Start T
+        end_t:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: End T
+      type: object
+      required:
+      - position
+      - song_id
+      - start_t
+      title: PerformedSongIn
     ValidationError:
       properties:
         loc:
