@@ -258,6 +258,143 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/ingest:
+    get:
+      tags:
+      - ingest
+      summary: Ingest Panel
+      description: 'Processing figures and coverage per song. Demonstrative concerts
+        have no media: their figures come from
+
+        `concerts.demo_stats` (02 §5.6) and are labelled as such.'
+      operationId: ingest_panel_api_concerts__concert_id__ingest_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/media:
+    get:
+      tags:
+      - ingest
+      summary: List Media
+      description: Media of a concert. The artist only sees what has the optional
+        consent (01 §5, §8); the filter is in SQL.
+      operationId: list_media_api_concerts__concert_id__media_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      - name: song_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Song Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - uploaded
+            - processing
+            - placed
+            - unplaced
+            - failed
+            - duplicate
+            type: string
+          - type: 'null'
+          title: Status
+      - name: source
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - fan
+            - pro
+            - team
+            type: string
+          - type: 'null'
+          title: Source
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 500
+          minimum: 1
+          default: 200
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/media/{media_id}:
+    patch:
+      tags:
+      - ingest
+      summary: Hide Media
+      description: A hidden media no longer enters any montage but stays in the reaction
+        statistics (01 §7).
+      operationId: hide_media_api_media__media_id__patch
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Media Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HideBody'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/tours/{tour_id}/ticket-sales:
     post:
       tags:
@@ -630,6 +767,15 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
+    HideBody:
+      properties:
+        hidden:
+          type: boolean
+          title: Hidden
+      type: object
+      required:
+      - hidden
+      title: HideBody
     LoginIn:
       properties:
         email:

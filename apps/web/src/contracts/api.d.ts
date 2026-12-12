@@ -172,6 +172,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/concerts/{concert_id}/ingest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ingest Panel
+         * @description Processing figures and coverage per song. Demonstrative concerts have no media: their figures come from
+         *     `concerts.demo_stats` (02 §5.6) and are labelled as such.
+         */
+        get: operations["ingest_panel_api_concerts__concert_id__ingest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/concerts/{concert_id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Media
+         * @description Media of a concert. The artist only sees what has the optional consent (01 §5, §8); the filter is in SQL.
+         */
+        get: operations["list_media_api_concerts__concert_id__media_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/media/{media_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Hide Media
+         * @description A hidden media no longer enters any montage but stays in the reaction statistics (01 §7).
+         */
+        patch: operations["hide_media_api_media__media_id__patch"];
+        trace?: never;
+    };
     "/api/tours/{tour_id}/ticket-sales": {
         parameters: {
             query?: never;
@@ -378,6 +439,11 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HideBody */
+        HideBody: {
+            /** Hidden */
+            hidden: boolean;
         };
         /** LoginIn */
         LoginIn: {
@@ -679,6 +745,108 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ingest_panel_api_concerts__concert_id__ingest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_media_api_concerts__concert_id__media_get: {
+        parameters: {
+            query?: {
+                song_id?: string | null;
+                status?: ("uploaded" | "processing" | "placed" | "unplaced" | "failed" | "duplicate") | null;
+                source?: ("fan" | "pro" | "team") | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                concert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    hide_media_api_media__media_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                media_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HideBody"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
