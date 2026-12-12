@@ -6,3 +6,7 @@ librosa==0.11.0
 soundfile==0.13.1
 pillow==13.0.0
 pillow-heif==1.9.0
+# Heavy analysis deps (librosa, allin1, torch, Demucs, open_clip) are added by the issues that need them (#18, #22, #52),
+# so the base image and CI stay fast.
+jsonschema==4.23.0
+langgraph==1.3.3

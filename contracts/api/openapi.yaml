@@ -3,6 +3,344 @@ info:
   title: TourMind API
   version: 0.1.0
 paths:
+  /api/auth/login:
+    post:
+      tags:
+      - auth
+      summary: Login
+      operationId: login_api_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Login Api Auth Login Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/auth/logout:
+    post:
+      tags:
+      - auth
+      summary: Logout
+      operationId: logout_api_auth_logout_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Logout Api Auth Logout Post
+  /api/me:
+    get:
+      tags:
+      - auth
+      summary: Get Me
+      operationId: get_me_api_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Get Me Api Me Get
+  /api/tours/{tour_id}/members:
+    post:
+      tags:
+      - auth
+      summary: Add Tour Member
+      operationId: add_tour_member_api_tours__tour_id__members_post
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddMemberIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Add Tour Member Api Tours  Tour Id  Members Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/demo/switch-role:
+    post:
+      tags:
+      - auth
+      summary: Demo Switch Role
+      description: Switches the session role for live demo presentation; answers 404
+        when `DEMO_MODE` is off (01 §10).
+      operationId: demo_switch_role_api_demo_switch_role_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              properties:
+                role:
+                  anyOf:
+                  - type: string
+                    enum:
+                    - tour_manager
+                    - artist
+                    - crew
+                    - label
+                    - photographer
+                  - type: 'null'
+                  title: Role
+              additionalProperties: false
+              type: object
+              required:
+              - role
+              title: SwitchRoleIn
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Demo Switch Role Api Demo Switch Role Post
+  /api/tours/{tour_id}/ticket-sales:
+    post:
+      tags:
+      - radar
+      summary: Import Ticket Sales
+      description: Imports the daily ticket sales CSV (upsert on concert, date, zone),
+        then queues `radar_recompute`.
+      operationId: import_ticket_sales_api_tours__tour_id__ticket_sales_post
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Import Ticket Sales Api Tours  Tour Id  Ticket Sales
+                  Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              description: concert_code,date,zone_code,sold (02 §5.3)
+  /api/tours/{tour_id}/radar:
+    get:
+      tags:
+      - radar
+      summary: Get Tour Radar
+      description: 'The tour map: every concert with status, reaction, pace, projection;
+        break-even for the tour manager.'
+      operationId: get_tour_radar_api_tours__tour_id__radar_get
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Tour Radar Api Tours  Tour Id  Radar Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/radar:
+    get:
+      tags:
+      - radar
+      summary: Get Concert Radar
+      description: 'The city panel: sales by day and zone, current proposals; costs
+        and break-even for the tour manager.'
+      operationId: get_concert_radar_api_concerts__concert_id__radar_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Concert Radar Api Concerts  Concert Id  Radar
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/costs:
+    patch:
+      tags:
+      - radar
+      summary: Patch Concert Costs
+      description: 'Manual costs. Only the fields sent change; `cost_total_ron: null`
+        clears the cost.'
+      operationId: patch_concert_costs_api_concerts__concert_id__costs_patch
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostsPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Concert Costs Api Concerts  Concert Id  Costs
+                  Patch
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/proposals:
+    post:
+      tags:
+      - radar
+      summary: Create Proposals
+      description: Starts the `radar_proposals` graph (setlist + post); the proposals
+        land in `approvals` (23 §10).
+      operationId: create_proposals_api_concerts__concert_id__proposals_post
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Create Proposals Api Concerts  Concert Id  Proposals
+                  Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/approvals/{approval_id}/decision:
+    post:
+      tags:
+      - approvals
+      summary: Decide
+      operationId: decide_api_approvals__approval_id__decision_post
+      parameters:
+      - name: approval_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Approval Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Decision'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Decide Api Approvals  Approval Id  Decision Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/events:
     get:
       tags:
@@ -56,6 +394,96 @@ paths:
                 title: Response Health Api Health Get
 components:
   schemas:
+    AddMemberIn:
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          minLength: 3
+          title: Email
+        role:
+          type: string
+          enum:
+          - tour_manager
+          - artist
+          - crew
+          - label
+          - photographer
+          title: Role
+        name:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          title: Name
+        password:
+          anyOf:
+          - type: string
+            maxLength: 256
+            minLength: 1
+          - type: 'null'
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - role
+      title: AddMemberIn
+    CostsPatch:
+      properties:
+        cost_total_ron:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
+          - type: 'null'
+          title: Cost Total Ron
+        ticket_price_ron:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
+          - type: 'null'
+          title: Ticket Price Ron
+        fees_pct:
+          anyOf:
+          - type: number
+            exclusiveMaximum: 1.0
+            minimum: 0.0
+          - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,1}|(?=[\d.]{1,6}0*$)\d{0,1}\.\d{0,4}0*$)
+          - type: 'null'
+          title: Fees Pct
+      additionalProperties: false
+      type: object
+      title: CostsPatch
+    Decision:
+      properties:
+        decision:
+          type: string
+          enum:
+          - approve
+          - edit
+          - reject
+          title: Decision
+        edited_payload:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Edited Payload
+        comment:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Comment
+      additionalProperties: false
+      type: object
+      required:
+      - decision
+      title: Decision
     HTTPValidationError:
       properties:
         detail:
@@ -65,6 +493,24 @@ components:
           title: Detail
       type: object
       title: HTTPValidationError
+    LoginIn:
+      properties:
+        email:
+          type: string
+          maxLength: 320
+          minLength: 3
+          title: Email
+        password:
+          type: string
+          maxLength: 256
+          minLength: 1
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginIn
     ValidationError:
       properties:
         loc:
