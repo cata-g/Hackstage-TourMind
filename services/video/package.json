@@ -2,12 +2,20 @@
   "name": "@tourmind/video",
   "private": true,
   "version": "0.1.0",
-  "description": "Remotion render worker (compositions and job loop come in #28)",
+  "description": "Remotion render service: POST /render (clips, aftermovies, posters)",
   "type": "module",
   "scripts": {
     "start": "node server.js"
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549",
+    "minio": "8.0.7",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
   }
 }

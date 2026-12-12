@@ -47,6 +47,10 @@ make test         # U + I + A
 
 Celelalte ținte (`migrate`, `seed`, `reset`, `gen-types`, `test-e2e`, `eval`, `perf`, `check-testdata`) se completează în issue-urile lor; `make help` le listează.
 
+## Randarea clipurilor (serviciul video)
+
+`services/video` rulează Remotion (`POST /render`, `kind` = `video` sau `poster`). Browserul (Chrome Headless Shell) **nu e în imagine**: Remotion îl descarcă la prima randare. Pentru lucru local fără descărcare, setează `REMOTION_BROWSER_EXECUTABLE` la un Chrome Headless Shell existent. Testele de randare (`pytest -m render`, `tests/integration/test_tc_tmm_render_e2e.py`) rulează doar dacă variabila e setată și s-a făcut `npm ci` în `services/video`; altfel sunt omise.
+
 ## De ce MinIO e compilat din sursă
 
 Imaginea oficială `minio/minio` nu mai e publicată pe Docker Hub, quay.io cere autentificare, iar binarele de pe `dl.min.io` au fost retrase. Repo-ul upstream e arhivat, așa că `infra/minio/Dockerfile` compilează ultimul release, `RELEASE.2025-10-15T17-29-55Z`. Imaginea compilată e publicată ca `ghcr.io/cata-g/tourmind-minio:RELEASE.2025-10-15T17-29-55Z`: `docker compose up` o descarcă de acolo, iar dacă nu o găsește, o compilează local (durează, mai ales pe o rețea lentă). În CI imaginea e păstrată în cache. Bucket-urile le creează `infra/minio-init` (Python + biblioteca `minio`), fără clientul `mc`.
