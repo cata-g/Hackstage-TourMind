@@ -10,6 +10,8 @@ C, M, T = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
 def test_keys_follow_02_section_4():
     assert storage.media_raw_key(C, M, ".MOV") == f"concerts/{C}/media/{M}.mov"
     assert storage.media_derived_key(C, M, "proxy.mp4") == f"concerts/{C}/media/{M}/proxy.mp4"
+    assert storage.media_derived_key(C, M, "photo.jpg") == f"concerts/{C}/media/{M}/photo.jpg"
+    assert storage.media_thumbs_prefix(C, M) == f"concerts/{C}/media/{M}/thumbs/"
     assert storage.media_thumb_key(C, M, 3) == f"concerts/{C}/media/{M}/thumbs/3.jpg"
     assert storage.song_reference_key(T, M) == f"tours/{T}/songs/{M}.wav"
     assert storage.song_analysis_key(T, M) == f"tours/{T}/songs/{M}.analysis.json"

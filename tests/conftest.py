@@ -1,8 +1,19 @@
 import os
+import shutil
+from pathlib import Path
 from urllib.parse import urlparse
 
 import pytest
 from minio import Minio
+
+if os.name == "nt" and shutil.which("ffmpeg") is None:
+    _winget_ffmpeg = (
+        Path.home()
+        / "AppData/Local/Microsoft/WinGet/Packages"
+        / "Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.1-full_build/bin"
+    )
+    if (_winget_ffmpeg / "ffmpeg.exe").is_file():
+        os.environ["PATH"] = f"{_winget_ffmpeg}{os.pathsep}{os.environ.get('PATH', '')}"
 
 
 @pytest.fixture(scope="session")
