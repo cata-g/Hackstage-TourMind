@@ -278,6 +278,55 @@ export interface paths {
         patch: operations["hide_media_api_media__media_id__patch"];
         trace?: never;
     };
+    "/api/concerts/{concert_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Report
+         * @description The newest report (JSON + summary) and the energy curve; `report` is null until one is generated.
+         *
+         *     The curve comes from `reaction_timeline` as it is: generating a report never recomputes a demonstrative curve.
+         */
+        get: operations["get_report_api_concerts__concert_id__report_get"];
+        put?: never;
+        /**
+         * Generate Report
+         * @description Starts `report_generate` (20 §5). Only once the concert is over (`status = 'done'`, 20 §11).
+         */
+        post: operations["generate_report_api_concerts__concert_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/concerts/{concert_id}/moments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Moment Clips
+         * @description The clips playing at concert second `t`, each with the offset to start it at (20 §4.2).
+         *
+         *     The tour manager gets every clip; the artist only those with the optional consent (01 §5), filtered in SQL.
+         *     The label gets none (403 from the role check). Hidden media are left out (01 §7).
+         */
+        get: operations["moment_clips_api_concerts__concert_id__moments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tours/{tour_id}/ticket-sales": {
         parameters: {
             query?: never;
@@ -1008,6 +1057,101 @@ export interface operations {
                 "application/json": components["schemas"]["HideBody"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_concerts__concert_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_report_api_concerts__concert_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moment_clips_api_concerts__concert_id__moments_get: {
+        parameters: {
+            query: {
+                t: number;
+            };
+            header?: never;
+            path: {
+                concert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

@@ -25,6 +25,11 @@ export interface ShowReport {
   songs: {
     position: number;
     title: string;
+    /**
+     * Concert time the song started (setlist_performed), seconds
+     */
+    start_t: number | null;
+    end_t: number | null;
     mean: number | null;
     peak: number | null;
     /**
@@ -37,6 +42,23 @@ export interface ShowReport {
      * Fewer than 3 participants: shown, but not ranked
      */
     insufficient: boolean;
+  }[];
+  /**
+   * The marked peaks of the curve (20 §4.2): local maxima with n_sources >= 3, at least 60 s apart, highest first
+   *
+   * @maxItems 3
+   */
+  peaks: {
+    /**
+     * Song title; null between songs
+     */
+    song: string | null;
+    /**
+     * Start of the 10 s window, concert seconds
+     */
+    t: number;
+    reaction: number;
+    n_sources: number;
   }[];
   moment_of_night: {
     song: string;

@@ -479,6 +479,107 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/report:
+    post:
+      tags:
+      - reports
+      summary: Generate Report
+      description: Starts `report_generate` (20 §5). Only once the concert is over
+        (`status = 'done'`, 20 §11).
+      operationId: generate_report_api_concerts__concert_id__report_post
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - reports
+      summary: Get Report
+      description: 'The newest report (JSON + summary) and the energy curve; `report`
+        is null until one is generated.
+
+
+        The curve comes from `reaction_timeline` as it is: generating a report never
+        recomputes a demonstrative curve.'
+      operationId: get_report_api_concerts__concert_id__report_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/moments:
+    get:
+      tags:
+      - reports
+      summary: Moment Clips
+      description: 'The clips playing at concert second `t`, each with the offset
+        to start it at (20 §4.2).
+
+
+        The tour manager gets every clip; the artist only those with the optional
+        consent (01 §5), filtered in SQL.
+
+        The label gets none (403 from the role check). Hidden media are left out (01
+        §7).'
+      operationId: moment_clips_api_concerts__concert_id__moments_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      - name: t
+        in: query
+        required: true
+        schema:
+          type: number
+          minimum: 0
+          title: T
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/tours/{tour_id}/ticket-sales:
     post:
       tags:
