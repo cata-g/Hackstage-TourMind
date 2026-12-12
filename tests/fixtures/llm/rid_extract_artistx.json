@@ -1,0 +1,316 @@
+{
+ "prompt_version": "rider_v1",
+ "model": "hand-written",
+ "recorded_at": "2026-12-12T00:00:00Z",
+ "prompt": "testdata/docs/rider_artistx_2027.pdf",
+ "response": {
+  "requirements": [
+   {
+    "category": "mic",
+    "item": "Shure Beta 91A",
+    "qty": 1,
+    "channel": "1",
+    "notes": "Kick",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure SM57",
+    "qty": 1,
+    "channel": "2",
+    "notes": "Snare",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure SM81",
+    "qty": 1,
+    "channel": "3",
+    "notes": "Hi-hat",
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure SM57",
+    "qty": 2,
+    "channel": "4-5",
+    "notes": "Tom 1, Tom 2",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure SM81",
+    "qty": 2,
+    "channel": "6-7",
+    "notes": "Overhead L/R",
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "di",
+    "item": "Active DI",
+    "qty": 1,
+    "channel": "8",
+    "notes": "Bass",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "di",
+    "item": "Active DI",
+    "qty": 2,
+    "channel": "9-10",
+    "notes": "Keys L/R",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure SM57",
+    "qty": 1,
+    "channel": "11",
+    "notes": "Guitar",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure KSM9",
+    "qty": 1,
+    "channel": "12",
+    "notes": "Lead vocal, short boom",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "mic",
+    "item": "Shure SM58",
+    "qty": 2,
+    "channel": "13-14",
+    "notes": "Backing vocals",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "di",
+    "item": "Active DI",
+    "qty": 2,
+    "channel": "15-16",
+    "notes": "Playback L/R",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "di",
+    "item": "Active DI",
+    "qty": 1,
+    "channel": null,
+    "notes": "spare",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 3
+   },
+   {
+    "category": "monitor",
+    "item": "wedge monitor",
+    "qty": 5,
+    "channel": null,
+    "notes": "5 separate mixes",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 4
+   },
+   {
+    "category": "monitor",
+    "item": "side fill",
+    "qty": 2,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 4
+   },
+   {
+    "category": "monitor",
+    "item": "drum fill",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 4
+   },
+   {
+    "category": "iem",
+    "item": "In-ear system",
+    "qty": 1,
+    "channel": null,
+    "notes": "2 stereo mixes",
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 4
+   },
+   {
+    "category": "stage",
+    "item": "Stage",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": false,
+    "spec": {
+     "min_w_m": 10,
+     "min_d_m": 6
+    },
+    "source_page": 5
+   },
+   {
+    "category": "riser",
+    "item": "Drum riser",
+    "qty": 1,
+    "channel": null,
+    "notes": "40 cm high",
+    "brought_by_band": false,
+    "spec": {
+     "min_w_m": 2,
+     "min_d_m": 2
+    },
+    "source_page": 5
+   },
+   {
+    "category": "power",
+    "item": "32A CEE",
+    "qty": 3,
+    "channel": null,
+    "notes": "stage left",
+    "brought_by_band": false,
+    "spec": null,
+    "source_page": 5
+   },
+   {
+    "category": "backline",
+    "item": "Drum kit Yamaha Recording Custom (22″ kick, 12″ and 16″ toms, 14″ snare)",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Cymbals and drum hardware",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Drum throne",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Guitar amplifier Fender Twin Reverb",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Guitar pedalboard",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Bass amplifier Ampeg SVT-CL",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Bass cabinet Ampeg SVT-810E",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Keyboard Nord Stage 3",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Synthesizer Moog Sub 37",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Keyboard stand K&M",
+    "qty": 2,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   },
+   {
+    "category": "backline",
+    "item": "Playback laptop with RME audio interface",
+    "qty": 1,
+    "channel": null,
+    "notes": null,
+    "brought_by_band": true,
+    "spec": null,
+    "source_page": 6
+   }
+  ]
+ }
+}
