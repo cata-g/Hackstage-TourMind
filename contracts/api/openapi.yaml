@@ -3,6 +3,206 @@ info:
   title: TourMind API
   version: 0.1.0
 paths:
+  /api/tours/{tour_id}/ticket-sales:
+    post:
+      tags:
+      - radar
+      summary: Import Ticket Sales
+      description: Imports the daily ticket sales CSV (upsert on concert, date, zone),
+        then queues `radar_recompute`.
+      operationId: import_ticket_sales_api_tours__tour_id__ticket_sales_post
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Import Ticket Sales Api Tours  Tour Id  Ticket Sales
+                  Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      requestBody:
+        required: true
+        content:
+          text/csv:
+            schema:
+              type: string
+              description: concert_code,date,zone_code,sold (02 §5.3)
+  /api/tours/{tour_id}/radar:
+    get:
+      tags:
+      - radar
+      summary: Get Tour Radar
+      description: 'The tour map: every concert with status, reaction, pace, projection;
+        break-even for the tour manager.'
+      operationId: get_tour_radar_api_tours__tour_id__radar_get
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Tour Radar Api Tours  Tour Id  Radar Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/radar:
+    get:
+      tags:
+      - radar
+      summary: Get Concert Radar
+      description: 'The city panel: sales by day and zone, current proposals; costs
+        and break-even for the tour manager.'
+      operationId: get_concert_radar_api_concerts__concert_id__radar_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Concert Radar Api Concerts  Concert Id  Radar
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/costs:
+    patch:
+      tags:
+      - radar
+      summary: Patch Concert Costs
+      description: 'Manual costs. Only the fields sent change; `cost_total_ron: null`
+        clears the cost.'
+      operationId: patch_concert_costs_api_concerts__concert_id__costs_patch
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CostsPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Concert Costs Api Concerts  Concert Id  Costs
+                  Patch
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/proposals:
+    post:
+      tags:
+      - radar
+      summary: Create Proposals
+      operationId: create_proposals_api_concerts__concert_id__proposals_post
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Create Proposals Api Concerts  Concert Id  Proposals
+                  Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/approvals/{approval_id}/decision:
+    post:
+      tags:
+      - radar
+      summary: Decide Approval
+      operationId: decide_approval_api_approvals__approval_id__decision_post
+      parameters:
+      - name: approval_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Approval Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Decide Approval Api Approvals  Approval Id  Decision
+                  Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/events:
     get:
       tags:
@@ -56,6 +256,33 @@ paths:
                 title: Response Health Api Health Get
 components:
   schemas:
+    CostsPatch:
+      properties:
+        cost_total_ron:
+          anyOf:
+          - type: number
+            minimum: 0.0
+          - type: string
+          - type: 'null'
+          title: Cost Total Ron
+        ticket_price_ron:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0.0
+          - type: string
+          - type: 'null'
+          title: Ticket Price Ron
+        fees_pct:
+          anyOf:
+          - type: number
+            exclusiveMaximum: 1.0
+            minimum: 0.0
+          - type: string
+          - type: 'null'
+          title: Fees Pct
+      additionalProperties: false
+      type: object
+      title: CostsPatch
     HTTPValidationError:
       properties:
         detail:
