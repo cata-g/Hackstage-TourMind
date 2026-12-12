@@ -58,7 +58,7 @@ Generatorul din seed e determinist:
 1. Ferestrele: `t = 0, 10, …, 4770` (478 de ferestre). O fereastră aparține unei piese dacă `start_t ≤ t < end_t`.
 2. În ferestrele piesei: `n_sources = max(1, round(n_users × f))`, cu `f = 0,6` la cel mult 20 s de `t_peak` și `0,35` în rest (rotunjire la cel mai apropiat întreg, .5 în sus).
 3. Reacția: `reaction = b + (peak − b) × max(0, 1 − |t − t_peak| / 40)`, rotunjită la 3 zecimale. `b` se calculează pentru fiecare piesă ca media ponderată cu `n_sources` să fie exact `mean`: `b = (mean − peak × K) / (1 − K)`, unde `K` e media ponderată cu `n_sources` a factorului `max(0, 1 − |t − t_peak| / 40)` pe ferestrele piesei. Coloana `b` din §1 are valorile rezultate.
-4. Aplauzele: ferestrele din afara pieselor care încep în cel mult 30 s după sfârșitul unei piese au `n_sources = 1` și `reaction = 0,30`.
+4. Aplauzele: ferestrele din afara pieselor care încep la mai puțin de 30 s după sfârșitul unei piese (`0 ≤ t − end_t < 30`) au `n_sources = 1` și `reaction = 0,30`. Inegalitatea e strictă: o fereastră care începe exact la 30 s după piesă nu mai e aplauze (altfel ar ieși 388 de ferestre cu surse, nu 382).
 5. Restul ferestrelor: `n_sources = 0`, `reaction = null`.
 6. `confidence`: `high` ≥ 5 · `medium` 3–4 · `low` 1–2 · `none` 0. `song_id` e completat doar în ferestrele pieselor. `volume`, `singing`, `density` și `motion` rămân `null`.
 
