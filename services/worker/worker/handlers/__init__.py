@@ -8,3 +8,5 @@ Example (added by the issue that owns the job kind):
     def analyze_song(job: Job) -> None: ...
 """
 from . import songs  # noqa: F401
+
+from . import radar  # noqa: F401,E402
