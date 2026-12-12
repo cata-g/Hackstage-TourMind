@@ -1,0 +1,16 @@
+[project]
+name = "tourmind-common"
+version = "0.1.0"
+description = "Code shared by services/api and services/worker: job queue, status events, clock"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg[binary]==3.2.9",
+    "tzdata==2025.2",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["tourmind_common"]

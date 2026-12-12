@@ -62,7 +62,11 @@ services:
     ports: ["8025:8025", "1025:1025"]
 
   api:
-    build: services/api
+    build:
+      context: services/api
+      additional_contexts: &shared-contexts
+        packages: packages
+        contracts: contracts
     <<: *app-env
     ports: ["8000:8000"]
     depends_on:
@@ -75,7 +79,9 @@ services:
       retries: 20
 
   worker:
-    build: services/worker
+    build:
+      context: services/worker
+      additional_contexts: *shared-contexts
     <<: *app-env
     depends_on:
       postgres: { condition: service_healthy }
