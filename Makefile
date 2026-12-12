@@ -57,8 +57,9 @@ gen-types:
 test-e2e:
 	npm --prefix apps/web run test:e2e
 
+# L tests (T00 §2): the real model, key and model from .env (#5); needs make infra. Prints "x din y" per test.
 eval:
-	$(PY) -m pytest -m llm
+	$(PY) -m pytest -m llm -s -o addopts=-ra
 
 perf:
 	$(PY) -m pytest -m perf -s -o addopts=-ra

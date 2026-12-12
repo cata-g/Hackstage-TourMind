@@ -3,6 +3,7 @@ import os
 from datetime import date
 
 import psycopg
+from llm import client_from_env
 from tourmind_common.clock import today as clock_today
 from tourmind_common.jobs import Job, register
 
@@ -10,8 +11,8 @@ from radar.proposals import run_radar_proposals
 
 
 def llm_client():
-    """The shared LLM client is #5; until then the setlist uses the rule-based variant and the post the template."""
-    return None
+    """The shared client (#5) from `.env`; None without credentials: the setlist is rule-based, the post a template."""
+    return client_from_env()
 
 
 def handle_radar_proposals(job: Job, conninfo: str | None = None, llm=None) -> dict:

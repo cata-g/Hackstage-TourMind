@@ -1,0 +1,16 @@
+[project]
+name = "tourmind-llm"
+version = "0.1.0"
+description = "The shared LLM client (00 §6, T00 §3): validated JSON answers, FakeLLM, demo recording, number checks"
+requires-python = ">=3.11"
+dependencies = [
+    "anthropic==2.20.0",
+    "jsonschema==4.23.0",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["llm"]

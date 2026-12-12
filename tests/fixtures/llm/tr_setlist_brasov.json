@@ -1,0 +1,68 @@
+{
+ "prompt_version": "setlist_v1",
+ "model": null,
+ "recorded_at": null,
+ "source": "Scris de mână din studiul de caz (23 §8 / §9), nu dintr-o rulare reală. Se înlocuiește cu răspunsul salvat de modul demo (LLM_CACHE_DIR) după prima rulare cu modelul.",
+ "response": {
+  "target_concert_id": "00000000-0000-4000-8000-000000000044",
+  "data_basis": "1 concert (Cluj, date demonstrative)",
+  "previous_setlist": [
+   "inceput",
+   "drumul",
+   "neon",
+   "ploaie",
+   "fara-harta",
+   "scrisoare",
+   "liniste",
+   "foc",
+   "ecou",
+   "oras",
+   "valuri",
+   "doi",
+   "ultimul-tren",
+   "acasa"
+  ],
+  "setlist": [
+   "inceput",
+   "drumul",
+   "neon",
+   "ploaie",
+   "fara-harta",
+   "scrisoare",
+   "foc",
+   "ecou",
+   "oras",
+   "liniste",
+   "valuri",
+   "doi",
+   "ultimul-tren",
+   "acasa"
+  ],
+  "changes": [
+   {
+    "song": "foc",
+    "from": 8,
+    "to": 7,
+    "reason": "Scrisoare (0,33) și Liniște (0,29) au fost cele mai slabe momente, una după alta. Foc (0,81) rupe golul."
+   },
+   {
+    "song": "ecou",
+    "from": 9,
+    "to": 8,
+    "reason": "Momentul serii la Cluj (media 0,88), adus cu o poziție mai devreme."
+   },
+   {
+    "song": "oras",
+    "from": 10,
+    "to": 9,
+    "reason": "Ritmată (0,66), ține energia după Ecou."
+   },
+   {
+    "song": "liniste",
+    "from": 7,
+    "to": 10,
+    "reason": "Păstrată, ca pauză acustică între piese ritmate, nu în blocul lent."
+   }
+  ]
+ }
+}

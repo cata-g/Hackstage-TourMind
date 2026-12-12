@@ -2,9 +2,9 @@
 from datetime import date
 
 import pytest
+from llm import FakeLLM
 
 from radar import proposals as pr
-from tests.support.scripted_llm import ScriptedLLM
 
 BRASOV = "00000000-0000-4000-8000-000000000045"
 TEASER = "00000000-0000-4000-8000-0000000000aa"
@@ -22,6 +22,11 @@ def make_ctx(**over) -> pr.PostContext:
 
 def answer(caption=CASE_CAPTION, hashtags=("#ArtistX", "#Ecou", "#Brasov")):
     return {"caption": caption, "hashtags": list(hashtags)}
+
+
+def model_answer(caption=CASE_CAPTION, **over):
+    """A whole answer, as the model gives it under the schema (it copies the facts; code sets them again)."""
+    return {**make_ctx().facts(), **answer(caption), **over}
 
 
 def test_tc_tr_14_slot_date_and_hashtags():
@@ -68,7 +73,7 @@ def test_scarcity_claim_is_allowed_when_the_data_supports_it():
 
 
 def test_llm_answer_used_and_facts_set_by_code():
-    llm = ScriptedLLM({**answer(), "proposed_at": "2030-01-01T00:00:00+00:00", "teaser_render_id": None})
+    llm = FakeLLM(model_answer(proposed_at="2030-01-01T00:00:00+00:00", teaser_render_id=None))
     result = pr.propose_post(make_ctx(), llm)
     assert (result.source, result.attempts) == ("llm", 1)
     assert result.proposal["proposed_at"] == "2027-03-02T19:00:00+02:00" and result.proposal["teaser_render_id"] == TEASER
@@ -76,8 +81,8 @@ def test_llm_answer_used_and_facts_set_by_code():
 
 
 def test_tc_tr_15_bad_twice_then_template():
-    bad = answer("Ultimele bilete pentru concert! Bilete în bio.")
-    llm = ScriptedLLM(bad, bad)
+    bad = model_answer("Ultimele bilete pentru concert! Bilete în bio.")
+    llm = FakeLLM(bad, bad)
     result = pr.propose_post(make_ctx(), llm)
     assert (result.source, result.attempts) == ("template", 2)
     assert "ultimele bilete" in llm.prompts[1]  # the retry carries the errors
@@ -94,5 +99,16 @@ def test_template_variants_pass_the_checks():
 
 
 def test_llm_unavailable_uses_the_template():
-    result = pr.propose_post(make_ctx(), ScriptedLLM(TimeoutError("10 s")))
+    result = pr.propose_post(make_ctx(), FakeLLM.unavailable())
     assert (result.source, result.attempts) == ("template", 1)
+
+
+def test_recorded_answer_is_accepted():
+    result = pr.propose_post(make_ctx(), FakeLLM.recorded("tr_post_brasov"))
+    assert (result.source, result.attempts) == ("llm", 1) and result.proposal["caption"] == CASE_CAPTION
+
+
+def test_numbers_not_in_the_data_are_rejected():
+    errors = pr.check_post(make_ctx(), {**answer("Brașov, 20 martie: 40% vândut, 1.200 de fani. Bilete în bio."),
+                                        **make_ctx().facts()})
+    assert errors == ["Numere care nu sunt în date: 1.200."]  # 40% is sold_to_date / capacity
