@@ -229,6 +229,14 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         allowed_roles=frozenset({"tour_manager", "artist", "crew"}),
         build_path=lambda w: f"/api/rider-audits/{w['audit_id']}",
     ),
+    MatrixRow(
+        action="rider_email_patch",
+        method="PATCH",
+        route_template="/api/rider-emails/{email_id}",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/rider-emails/{w['email_id']}",
+        body={"status": "copied"},
+    ),
 ]
 
 

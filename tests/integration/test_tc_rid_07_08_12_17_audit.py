@@ -1,4 +1,5 @@
-"""#36 · TC-RID-07, 08, 12, 17: `POST /api/concerts/{id}/rider-audits` → `rider_audit` → `GET /api/rider-audits/{id}`.
+"""#36/#37 · TC-RID-07, 08, 12, 14, 17: `POST /api/concerts/{id}/rider-audits` → `rider_audit` (comparison, plan,
+email) → `GET /api/rider-audits/{id}` → `PATCH /api/rider-emails/{id}`.
 
 The 4 tour venues get their sheets from testdata/venues/ and the rider its 24 requirements from
 expected/rider_items.json (until the seed, #14); the results must be those of expected/rider_{venue}.json.
@@ -10,6 +11,7 @@ import httpx
 import psycopg
 import pytest
 from jsonschema import Draft202012Validator
+from llm import FakeLLM
 from tourmind_common import jobs
 
 from rider.normalize import normalize
@@ -40,11 +42,12 @@ def world(db_url):
         return ids
 
 
-def _audit(db_url, api_url, world, monkeypatch, code, **body):
+def _audit(db_url, api_url, world, monkeypatch, code, llm=None, **body):
     resp = httpx.post(f"{api_url}/api/concerts/{world['concerts'][code]}/rider-audits", json=body,
                       headers=world["headers"]["tour_manager"])
     assert resp.status_code == 202, resp.text
     monkeypatch.setenv("DATABASE_URL", db_url)
+    monkeypatch.setattr("worker.handlers.rider.llm_client", lambda: llm)  # no model: the email template
     with psycopg.connect(db_url, autocommit=True) as conn:
         assert jobs.run_once(conn, {"rider_audit": rider_audit})
     audits = httpx.get(f"{api_url}/api/concerts/{world['concerts'][code]}/rider-audits",
@@ -98,6 +101,52 @@ def test_another_venue_for_the_same_concert(db_url, api_url, world, monkeypatch)
     _assert_expected(result, "arena-tampa")
 
 
+def test_tc_rid_14_cluj_email_through_the_job(db_url, api_url, world, monkeypatch):
+    llm = FakeLLM.recorded("rid_email_cluj")
+    email = _audit(db_url, api_url, world, monkeypatch, "ecou-cluj", llm)["email"]
+    assert email["to_email"] == "productie@exemplu.ro" and email["status"] == "draft"
+    assert email["subject"] == "Artist X · Cluj-Napoca, 27.02.2027: confirmări tehnice"
+    assert email["body"] == FakeLLM.recorded("rid_email_cluj").answers[0]["body"].strip()
+    assert "20.02.2027" in email["body"] and "Shure KSM9" in email["body"]
+    (call,) = llm.calls
+    assert "tour_manager" in call["prompt"]  # the signature: the tour manager who started the audit
+
+
+def test_tc_rid_14_without_a_model_the_template(db_url, api_url, world, monkeypatch):
+    result = _audit(db_url, api_url, world, monkeypatch, "ecou-cluj")
+    body = result["email"]["body"]
+    for c in result["checks"]:
+        if c["status"] in ("red", "yellow"):
+            assert f"{c['qty']} × {c['label']}" in body
+    assert body.startswith("Bună ziua, Mihai P.,") and "până la 20.02.2027" in body
+
+
+def test_a_broken_model_client_does_not_fail_or_repeat_the_audit(db_url, api_url, world, monkeypatch):
+    """A crash while writing the email (not just an invalid answer) → the template; the job succeeds once."""
+    class Broken:
+        def complete_json(self, *a, **kw):
+            raise RuntimeError("boom")
+    before = len(httpx.get(f"{api_url}/api/concerts/{world['concerts']['ecou-brasov']}/rider-audits",
+                           headers=world["headers"]["tour_manager"]).json()["audits"])
+    result = _audit(db_url, api_url, world, monkeypatch, "ecou-brasov", Broken())
+    assert result["status"] == "done" and result["email"]["body"].startswith("Bună ziua")
+    after = httpx.get(f"{api_url}/api/concerts/{world['concerts']['ecou-brasov']}/rider-audits",
+                      headers=world["headers"]["tour_manager"]).json()["audits"]
+    assert len(after) == before + 1
+
+
+def test_patch_email_body_and_status(db_url, api_url, world, monkeypatch):
+    email = _audit(db_url, api_url, world, monkeypatch, "ecou-iasi")["email"]
+    url = f"{api_url}/api/rider-emails/{email['id']}"
+    tm = world["headers"]["tour_manager"]
+    edited = httpx.patch(url, json={"body": email["body"] + "\nP.S. Mulțumim!"}, headers=tm).json()
+    assert edited["body"].endswith("P.S. Mulțumim!") and edited["status"] == "draft"
+    assert httpx.patch(url, json={"status": "copied"}, headers=tm).json()["status"] == "copied"
+    assert httpx.patch(url, json={"status": "opened_mailto"}, headers=tm).json()["status"] == "opened_mailto"
+    assert httpx.patch(url, json={"status": "sent"}, headers=tm).status_code == 422  # never sent by the app
+    assert httpx.patch(url, json={"to_email": "x@exemplu.ro"}, headers=tm).status_code == 422
+
+
 def test_tc_rid_17_roles(api_url, world):
     audits = httpx.get(f"{api_url}/api/concerts/{world['concerts']['ecou-cluj']}/rider-audits",
                        headers=world["headers"]["crew"]).json()["audits"]
@@ -106,6 +155,10 @@ def test_tc_rid_17_roles(api_url, world):
     artist = httpx.get(url, headers=world["headers"]["artist"])
     assert artist.status_code == 200 and artist.json()["can_edit"] is False
     assert httpx.get(url, headers=world["headers"]["label"]).status_code == 403
+    email = httpx.get(url, headers=world["headers"]["tour_manager"]).json()["email"]
+    patch = f"{api_url}/api/rider-emails/{email['id']}"
+    for role in ("crew", "artist", "label"):
+        assert httpx.patch(patch, json={"status": "copied"}, headers=world["headers"][role]).status_code == 403
     start = f"{api_url}/api/concerts/{world['concerts']['ecou-cluj']}/rider-audits"
     assert httpx.post(start, json={}, headers=world["headers"]["crew"]).status_code == 403
 

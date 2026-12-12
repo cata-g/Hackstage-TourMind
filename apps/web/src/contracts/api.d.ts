@@ -465,7 +465,7 @@ export interface paths {
         };
         /**
          * Get Audit
-         * @description The checks (red first), the totals and the stage plot (21 §8); the email comes with #37.
+         * @description The checks (red first), the totals, the stage plot and the email draft (21 §8).
          */
         get: operations["get_audit_api_rider_audits__audit_id__get"];
         put?: never;
@@ -474,6 +474,26 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/rider-emails/{email_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Email
+         * @description The tour manager's edits and what they did with it (`copied` / `opened_mailto`); never sent (21 §5.4).
+         */
+        patch: operations["patch_email_api_rider_emails__email_id__patch"];
         trace?: never;
     };
     "/api/tours/{tour_id}/ticket-sales": {
@@ -691,6 +711,13 @@ export interface components {
             } | null;
             /** Comment */
             comment?: string | null;
+        };
+        /** EmailPatch */
+        EmailPatch: {
+            /** Body */
+            body?: string | null;
+            /** Status */
+            status?: ("draft" | "copied" | "opened_mailto") | null;
         };
         /** FanSessionIn */
         FanSessionIn: {
@@ -1636,6 +1663,43 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_email_api_rider_emails__email_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                email_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailPatch"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

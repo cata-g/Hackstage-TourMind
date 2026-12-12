@@ -1,0 +1,9 @@
+{
+ "prompt_version": "email_v1",
+ "model": null,
+ "recorded_at": null,
+ "source": "Scris de mână din rezultatul pentru Hala Someș (D02 §4), nu dintr-o rulare reală. Se înlocuiește cu răspunsul salvat de modul demo (LLM_CACHE_DIR) după prima rulare cu modelul.",
+ "response": {
+  "body": "Bună ziua, Mihai,\n\nVă scriu în legătură cu concertul Artist X din 27.02.2027, de la Hala Someș. Am comparat rider-ul nostru tehnic cu fișa sălii și avem câteva puncte de clarificat.\n\nCe ne lipsește:\n- monitoare de scenă (wedge): avem nevoie de 5, fișa sălii are 4. Ne puteți asigura încă unul?\n- curent: rider-ul cere 3 circuite de 32 A CEE în stânga scenei, fișa sălii are 2. Se poate adăuga al treilea?\n\nCe trebuie confirmat:\n- pentru vocea principală cerem un Shure KSM9; în fișă apare Shure Beta 58A. Ne confirmați dacă KSM9 e disponibil sau acceptăm Beta 58A?\n- DI activ: avem nevoie de 6 bucăți, sala are 4. Dacă nu le puteți completa, aducem noi cele 2 care lipsesc; vă rugăm să ne spuneți.\n\nTrupa aduce microfoanele Shure SM81 pentru hi-hat și overhead-uri și sistemul in-ear.\n\nVă rugăm să ne confirmați aceste detalii până la 20.02.2027.\n\nMulțumesc,\nIoana D.\nTour manager, Artist X"
+ }
+}
