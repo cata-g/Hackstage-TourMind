@@ -49,7 +49,7 @@ Celelalte ținte (`migrate`, `seed`, `reset`, `gen-types`, `test-e2e`, `eval`, `
 
 ## De ce MinIO e compilat din sursă
 
-Imaginea oficială `minio/minio` nu mai e publicată pe Docker Hub, quay.io cere autentificare, iar binarele de pe `dl.min.io` au fost retrase. Repo-ul upstream e arhivat, așa că `infra/minio/Dockerfile` compilează ultimul release, `RELEASE.2025-10-15T17-29-55Z`. În CI imaginea e păstrată în cache. Bucket-urile le creează `infra/minio-init` (Python + biblioteca `minio`), fără clientul `mc`.
+Imaginea oficială `minio/minio` nu mai e publicată pe Docker Hub, quay.io cere autentificare, iar binarele de pe `dl.min.io` au fost retrase. Repo-ul upstream e arhivat, așa că `infra/minio/Dockerfile` compilează ultimul release, `RELEASE.2025-10-15T17-29-55Z`. Imaginea compilată e publicată ca `ghcr.io/cata-g/tourmind-minio:RELEASE.2025-10-15T17-29-55Z`: `docker compose up` o descarcă de acolo, iar dacă nu o găsește, o compilează local (durează, mai ales pe o rețea lentă). În CI imaginea e păstrată în cache. Bucket-urile le creează `infra/minio-init` (Python + biblioteca `minio`), fără clientul `mc`.
 
 ## Timpi măsurați
 

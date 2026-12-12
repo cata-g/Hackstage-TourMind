@@ -15,7 +15,10 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl \
  && rm -rf /var/lib/apt/lists/*
 COPY --from=build /out/minio /usr/local/bin/minio
-LABEL org.opencontainers.image.version=${MINIO_RELEASE}
+LABEL org.opencontainers.image.version=${MINIO_RELEASE} \
+      org.opencontainers.image.source=https://github.com/cata-g/Hackstage-TourMind \
+      org.opencontainers.image.description="MinIO server built from source for TourMind" \
+      org.opencontainers.image.licenses=AGPL-3.0
 
 EXPOSE 9000 9001
 ENTRYPOINT ["minio"]
