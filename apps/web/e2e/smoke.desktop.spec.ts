@@ -22,7 +22,7 @@ test.describe("WEB-SMOKE dashboard (1440 × 900)", () => {
       await expect(page.getByTestId("tour-select")).toHaveValue(ME.tours[0].tour_id);
       await expect(page.getByTestId("role-badge")).toHaveText("Tour manager");
       await expect(page.getByTestId("role-switcher-slot")).toBeAttached();
-      if (!["/radar", "/memory", "/report"].includes(path)) await expect(page.getByTestId("empty-state")).toBeVisible(); // radar: #46, memory: #25, report: #34
+      if (!["/radar", "/memory", "/report", "/rider"].includes(path)) await expect(page.getByTestId("empty-state")).toBeVisible(); // radar: #46, memory: #25, report: #34, rider: #38
     });
   }
 

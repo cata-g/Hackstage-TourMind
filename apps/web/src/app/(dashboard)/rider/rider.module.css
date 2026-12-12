@@ -1,0 +1,77 @@
+/* Rider Auditor (21 §8). Status colours are the shared status tokens (globals.css), never a series palette: each
+   mark is filled with the status background and outlined with the status text colour, and says its status in words
+   (label, legend, aria-label). Three columns on a wide screen, one under the other on a narrow one. */
+.screen { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.card { margin: 0; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.card h2 { margin: 0 0 var(--space-3); font-size: 1.0625rem; }
+.card h3 { margin: 0; font-size: 0.9375rem; }
+.cardHead { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-2); }
+.cardHead h2 { margin: 0; }
+.cardHead p { margin: var(--space-1) 0 0; }
+
+.error { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: var(--status-red-bg); color: var(--status-red-text); }
+.warning { margin: var(--space-2) 0; padding: var(--space-3); border-radius: var(--radius); background: var(--status-yellow-bg); color: var(--status-yellow-text); }
+.extraction { margin: var(--space-2) 0; font-weight: 600; }
+
+.items summary { cursor: pointer; color: var(--color-accent); }
+.itemGroup { margin-top: var(--space-3); }
+.itemGroup ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.itemGroup li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 2px 0; font-size: 0.875rem; border-bottom: 1px solid var(--color-border); }
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.toolbar select { min-height: 36px; padding: 0 var(--space-2); font: inherit; }
+.toolbar button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.summaryRow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.summaryRow p { margin: 0; }
+.summary { font-size: 1.25rem; font-weight: 600; }
+
+.columns { display: grid; grid-template-columns: minmax(300px, 1.15fr) minmax(280px, 1fr) minmax(300px, 1fr); gap: var(--space-4); align-items: start; }
+.column { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+@media (max-width: 1100px) { .columns { grid-template-columns: 1fr; } }
+
+/* ---------------------------------------------------------------- stage plot */
+.plot { margin: 0; padding: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.plot svg { display: block; width: 100%; height: auto; }
+.plot figcaption p { margin: var(--space-1) 0 0; font-size: 0.8125rem; }
+.stage { fill: var(--color-bg); stroke: var(--color-border); stroke-width: 2; }
+.stage_red { stroke: var(--status-red-text); stroke-width: 3; stroke-dasharray: 8 5; fill: var(--status-red-bg); }
+.stage_yellow { stroke: var(--status-yellow-text); stroke-width: 3; stroke-dasharray: 8 5; }
+.stage[role="button"] { cursor: pointer; }
+.axisLabel { font-size: 13px; fill: var(--color-muted); }
+.audience { font-size: 13px; letter-spacing: 0.2em; fill: var(--color-muted); }
+.mark { cursor: pointer; outline: none; }
+.mark circle:not(.hit), .mark rect, .mark polygon { stroke-width: 2; }
+.hit { fill: transparent; stroke: none; }
+.markLabel { font-size: 13px; fill: var(--color-text); paint-order: stroke; stroke: var(--color-surface); stroke-width: 4px; stroke-linejoin: round; }
+.mark_red circle:not(.hit), .mark_red rect, .mark_red polygon, i.mark_red { fill: var(--status-red-bg); stroke: var(--status-red-text); background: var(--status-red-bg); border-color: var(--status-red-text); }
+.mark_yellow circle:not(.hit), .mark_yellow rect, .mark_yellow polygon, i.mark_yellow { fill: var(--status-yellow-bg); stroke: var(--status-yellow-text); background: var(--status-yellow-bg); border-color: var(--status-yellow-text); }
+.mark_green circle:not(.hit), .mark_green rect, .mark_green polygon, i.mark_green { fill: var(--status-green-bg); stroke: var(--status-green-text); background: var(--status-green-bg); border-color: var(--status-green-text); }
+.mark_none circle:not(.hit), .mark_none rect, .mark_none polygon, i.mark_none { fill: var(--status-grey-bg); stroke: var(--color-muted); background: var(--status-grey-bg); border-color: var(--color-muted); }
+.mark_red .markLabel { fill: var(--status-red-text); font-weight: 600; }
+.mark:hover circle:not(.hit), .mark:hover rect, .mark:hover polygon,
+.mark:focus-visible circle:not(.hit), .mark:focus-visible rect, .mark:focus-visible polygon { stroke-width: 3.5; }
+.markSelected circle:not(.hit), .markSelected rect, .markSelected polygon, rect.markSelected { stroke: var(--color-accent) !important; stroke-width: 4 !important; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.swatch { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 2px solid; border-radius: 50%; }
+.selectionList { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); font-size: 0.875rem; }
+.linkButton { border: 0; background: none; color: var(--color-accent); cursor: pointer; font: inherit; padding: 0; }
+
+/* ---------------------------------------------------------------- checks */
+.checkGroup { margin-top: var(--space-2); }
+.checkGroup summary { cursor: pointer; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; }
+.checkGroup ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.checkGroup li { padding: var(--space-2); border-bottom: 1px solid var(--color-border); font-size: 0.875rem; border-radius: 4px; }
+.checkLine { display: flex; justify-content: space-between; gap: var(--space-2); }
+.checkLine .muted, .itemGroup li .muted { white-space: nowrap; }
+.highlight { background: var(--status-grey-bg); outline: 2px solid var(--color-accent); }
+
+/* ---------------------------------------------------------------- email */
+.emailMeta { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3); font-size: 0.875rem; }
+.emailMeta dt { color: var(--color-muted); }
+.emailMeta dd { margin: 0; overflow-wrap: anywhere; }
+.emailBody { width: 100%; box-sizing: border-box; padding: var(--space-2); font: inherit; font-size: 0.875rem; line-height: 1.5; border: 1px solid var(--color-border); border-radius: var(--radius); resize: vertical; }
+.emailBody[readonly] { background: var(--color-bg); }
+.emailActions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.emailActions a { text-decoration: none; }
