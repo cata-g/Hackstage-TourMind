@@ -51,7 +51,8 @@ const json = (route: Route, body: unknown, status = 200) =>
 
 async function mockMemory(page: Page, role: "tour_manager" | "artist" = "tour_manager",
                           opts: { recompute?: { status: number; body: unknown } } = {}) {
-  const calls = { ingest: 0, media: [] as string[], patch: [] as unknown[], post: [] as string[], put: [] as unknown[] };
+  const calls = { ingest: 0, media: [] as string[], patch: [] as unknown[], post: [] as string[], put: [] as unknown[],
+    concert: [] as unknown[] };
   const me = { ...ME, tours: [{ ...ME.tours[0], role, member_role: role }] };
   await page.route("**/api/**", (route) => route.fulfill({ status: 503, body: "" }));
   await page.route("**/api/me", (route) => json(route, me));
@@ -78,6 +79,11 @@ async function mockMemory(page: Page, role: "tour_manager" | "artist" = "tour_ma
     calls.post.push(route.request().url());
     const r = opts.recompute ?? { status: 202, body: { job_id: "j1" } };
     json(route, r.body, r.status);
+  });
+  await page.route(`**/api/concerts/${LIVE}`, (route) => {
+    const body = route.request().postDataJSON();
+    calls.concert.push(body);
+    json(route, { concert_id: LIVE, uploads_open: body.uploads_open ?? PANEL_LIVE.uploads_open, status: body.status ?? PANEL_LIVE.status });
   });
   await page.route("**/api/concerts/*/performed", (route) => {
     calls.put.push(route.request().postDataJSON());
@@ -147,6 +153,23 @@ test.describe("Tour Memory · panoul de procesare (T10 §5)", () => {
     await expect(page.getByRole("button", { name: "Recalculează reacția" })).toBeDisabled();
     await expect(page.getByTestId("fig-files")).toHaveText("–"); // no real files: the figures are the seeded ones
     await expect(page.getByTestId("fig-synced")).toHaveText("94,4%");
+  });
+
+  test("'Încărcare deschisă' and 'Concertul s-a încheiat' patch the concert (10 §13); disabled on a demo concert", async ({ page }) => {
+    const calls = await mockMemory(page);
+    await page.goto("/memory");
+    const uploads = page.getByTestId("uploads-open");
+    await expect(uploads).toBeChecked();
+    await uploads.click(); // controlled: it follows the PATCH answer
+    await expect(uploads).not.toBeChecked();
+    page.once("dialog", (d) => d.accept());
+    await page.getByTestId("end-concert").click();
+    await expect(page.getByTestId("concert-over")).toHaveText("Concert încheiat");
+    await expect(page.getByTestId("notice")).toContainText("Show Report");
+    expect(calls.concert).toEqual([{ uploads_open: false }, { status: "done" }]);
+    await page.getByRole("combobox", { name: "Concert" }).selectOption(CLUJ);
+    await expect(page.getByTestId("concert-over")).toBeVisible(); // Cluj is over already
+    await expect(page.getByTestId("uploads-open")).toBeDisabled();
   });
 
   test("a 409 from the API is shown as the reason, not swallowed", async ({ page }) => {
