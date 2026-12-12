@@ -1,21 +1,17 @@
-"""MinIO access: presigned URLs (00 §11: 15 minutes) and object keys from 02 §4.
-
-Keys contain only IDs, never names or emails; the link to a person exists only in the database.
-"""
-import re
+"""MinIO access: presigned URLs (00 §11: 15 minutes). Object keys (02 §4) live in tourmind_common.keys."""
 from datetime import timedelta
 from functools import lru_cache
 from urllib.parse import urlparse
-from uuid import UUID
 
 from minio import Minio
+from tourmind_common.keys import (  # noqa: F401  (re-exported: app.storage.<key>)
+    BUCKETS, cut_key, document_key, media_derived_key, media_raw_key, media_thumb_key, render_key,
+    song_analysis_key, song_reference_key, song_sections_key, song_sync_key, tour_asset_key, venue_layout_key)
 
 from .config import Settings, get_settings
 
-BUCKETS = ("raw", "derived", "reference", "documents", "renders", "assets")
 # fixed region: the public client signs URLs offline, without asking MinIO for the bucket location
 REGION = "us-east-1"
-_EXT = re.compile(r"^\.[a-z0-9]{1,5}$")
 
 
 @lru_cache
@@ -47,60 +43,3 @@ def presign_put(bucket: str, key: str, ttl: int | None = None, settings: Setting
 
 def presign_get(bucket: str, key: str, ttl: int | None = None, settings: Settings | None = None) -> str:
     return public_client(settings).presigned_get_object(bucket, key, expires=_ttl(ttl, settings))
-
-
-# --- keys (02 §4) --------------------------------------------------------------
-
-def _id(value) -> str:
-    return str(UUID(str(value)))
-
-
-def _ext(ext: str) -> str:
-    ext = ext.lower() if ext.startswith(".") else f".{ext.lower()}"
-    if not _EXT.match(ext):
-        raise ValueError(f"bad extension: {ext!r}")
-    return ext
-
-
-def media_raw_key(concert_id, media_id, ext: str) -> str:
-    return f"concerts/{_id(concert_id)}/media/{_id(media_id)}{_ext(ext)}"
-
-
-def media_derived_key(concert_id, media_id, name: str) -> str:
-    if name not in ("proxy.mp4", "audio.wav", "embeddings.npz"):
-        raise ValueError(f"unknown derived file: {name!r}")
-    return f"concerts/{_id(concert_id)}/media/{_id(media_id)}/{name}"
-
-
-def media_thumb_key(concert_id, media_id, n: int) -> str:
-    return f"concerts/{_id(concert_id)}/media/{_id(media_id)}/thumbs/{int(n)}.jpg"
-
-
-def song_reference_key(tour_id, song_id) -> str:
-    return f"tours/{_id(tour_id)}/songs/{_id(song_id)}.wav"
-
-
-def song_analysis_key(tour_id, song_id) -> str:
-    return f"tours/{_id(tour_id)}/songs/{_id(song_id)}.analysis.json"
-
-
-def document_key(tour_id, document_id, ext: str) -> str:
-    return f"tours/{_id(tour_id)}/docs/{_id(document_id)}{_ext(ext)}"
-
-
-def render_key(concert_id, render_id, ext: str) -> str:
-    return f"concerts/{_id(concert_id)}/renders/{_id(render_id)}{_ext(ext)}"
-
-
-def cut_key(concert_id, edl_id, n: int) -> str:
-    return f"concerts/{_id(concert_id)}/cuts/{_id(edl_id)}/{int(n)}.mp4"
-
-
-def tour_asset_key(tour_id, name: str) -> str:
-    if "/" in name or ".." in name:
-        raise ValueError(f"bad asset name: {name!r}")
-    return f"tours/{_id(tour_id)}/assets/{name}"
-
-
-def venue_layout_key(venue_id) -> str:
-    return f"venues/{_id(venue_id)}/layout.svg"
