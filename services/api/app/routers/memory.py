@@ -11,6 +11,7 @@ from tourmind_common import jobs
 
 from app import storage
 from app.db import get_conn
+from app.deps.permissions import Access, require_role
 
 router = APIRouter(tags=["memory"])
 
@@ -143,3 +144,52 @@ async def put_performed(concert_id: UUID, body: PerformedIn, conn: psycopg.Async
                        "source": r[4]} for r in rows],
         "recompute_job_id": job_id,
     }
+
+
+_TIMELINE = """
+SELECT t, song_id, reaction, volume, singing, density, motion, n_sources, confidence
+FROM reaction_timeline WHERE concert_id = %s ORDER BY t
+"""
+
+_SONG_REACTIONS = """
+SELECT r.song_id, s.ref, s.title, sp.position, r.mean, r.peak, r.t_peak, r.n_clips, r.n_users, r.insufficient
+FROM reactions r
+JOIN songs s ON s.id = r.song_id
+LEFT JOIN setlist_performed sp ON sp.concert_id = r.concert_id AND sp.song_id = r.song_id
+WHERE r.concert_id = %s ORDER BY sp.position NULLS LAST, s.title
+"""
+
+
+def _f(value):
+    return None if value is None else float(value)
+
+
+@router.post("/concerts/{concert_id}/recompute-reactions", status_code=202)
+async def recompute_reactions(concert_id: UUID, conn: psycopg.AsyncConnection = Depends(get_conn),
+                              _access: Access = Depends(require_role("tour_manager"))):
+    """On-demand recalculation (10 §10, TMI-11). Demonstrative concerts keep the seeded curve: 409."""
+    cur = await conn.execute("SELECT data_label FROM concerts WHERE id = %s", (concert_id,))
+    row = await cur.fetchone()
+    if row is None:
+        raise HTTPException(404, "concert not found")
+    if row[0] == "demonstrativ":
+        raise HTTPException(409, "reacțiile concertelor demonstrative vin din seed și nu se recalculează")
+    async with conn.transaction():
+        job_id = await jobs.aenqueue(conn, "recompute_reactions", {}, concert_id=concert_id)
+    return {"job_id": job_id}
+
+
+@router.get("/concerts/{concert_id}/reactions")
+async def get_reactions(concert_id: UUID, conn: psycopg.AsyncConnection = Depends(get_conn),
+                        _access: Access = Depends(require_role("tour_manager", "artist", "label"))):
+    """`reaction_timeline` (every 10 s) and `reactions` (per song) for the report (20, 23)."""
+    cur = await conn.execute(_TIMELINE, (concert_id,))
+    timeline = [{"t": _f(t), "song_id": None if sid is None else str(sid), "reaction": _f(reaction),
+                 "volume": _f(volume), "singing": _f(singing), "density": _f(density), "motion": _f(motion),
+                 "n_sources": n, "confidence": conf}
+                for t, sid, reaction, volume, singing, density, motion, n, conf in await cur.fetchall()]
+    cur = await conn.execute(_SONG_REACTIONS, (concert_id,))
+    songs = [{"song_id": str(sid), "ref": ref, "title": title, "position": pos, "mean": _f(mean), "peak": _f(peak),
+              "t_peak": _f(t_peak), "n_clips": clips, "n_users": users, "insufficient": insufficient}
+             for sid, ref, title, pos, mean, peak, t_peak, clips, users, insufficient in await cur.fetchall()]
+    return {"concert_id": str(concert_id), "timeline": timeline, "reactions": songs}
