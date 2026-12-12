@@ -29,7 +29,7 @@
 </head>
 <body>
 <main>
-  <h1>Test aftermovie 2 · Tour Memory</h1>
+  <h1>Test aftermovie 3 · Tour Memory</h1>
   <p class="lead">Pagină de dev (DEV_TOOLS=1). Coloana sonoră + clipuri și poze din concert → procesare reală → aftermovie pe beat-urile piesei, cu sunetul clipurilor tăiat.</p>
 
   <section>
@@ -50,6 +50,7 @@
   <section>
     <h2>3. Aftermovie</h2>
     <button id="generate" disabled>Generează aftermovie</button>
+    <button id="generateShort" disabled>Story 15 s (toate fișierele, 9:16)</button>
     <div id="renders" class="muted" style="margin-top:10px">Disponibil după ce se termină procesarea.</div>
   </section>
 
@@ -133,7 +134,7 @@ async function poll() {
     const busy = s.media.some((m) => ["uploaded", "processing"].includes(m.status));
     // the aftermovie lays any processed clip or photo on the soundtrack; placement only feeds the statistics
     const usable = s.media.filter((m) => ["placed", "unplaced"].includes(m.status) && m.windows).length;
-    $("generate").disabled = busy || !s.song_analysed || !usable;
+    $("generate").disabled = $("generateShort").disabled = busy || !s.song_analysed || !usable;
     if (s.renders.length) {
       $("renders").innerHTML = s.renders.map((r) => {
         if (r.status === "failed") return `<p><b>${r.kind}</b>: <span class="bad">eșuat</span> · ${r.error || ""}</p>`;
@@ -148,15 +149,17 @@ async function poll() {
   } catch (e) { log("EROARE " + e.message); timer = setTimeout(poll, 4000); }
 }
 
-$("generate").onclick = async () => {
-  $("generate").disabled = true;
+async function generate(button, variant) {
+  button.disabled = true;
   try {
     const out = await api(`/api/concerts/${concertId}/outputs`, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ kinds: ["aftermovie"] }) });
-    log("aftermovie în coadă · " + JSON.stringify(out.renders));
+      body: JSON.stringify({ kinds: ["aftermovie"], variant }) });
+    log(`aftermovie (${variant}) în coadă · ` + JSON.stringify(out.renders));
     poll();
-  } catch (e) { log("EROARE " + e.message); $("generate").disabled = false; }
-};
+  } catch (e) { log("EROARE " + e.message); button.disabled = false; }
+}
+$("generate").onclick = () => generate($("generate"), "default");
+$("generateShort").onclick = () => generate($("generateShort"), "short");
 </script>
 </body>
 </html>

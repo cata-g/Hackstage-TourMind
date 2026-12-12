@@ -658,6 +658,12 @@ export interface components {
             kinds: ("aftermovie" | "teaser")[];
             /** Target Concert Id */
             target_concert_id?: string | null;
+            /**
+             * Variant
+             * @default default
+             * @enum {string}
+             */
+            variant: "default" | "short";
         };
         /** PerformedIn */
         PerformedIn: {

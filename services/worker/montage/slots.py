@@ -17,6 +17,26 @@ def _beats_between(song: SongTimeline, a: float, b: float) -> int:
     return n if n else max(1, round((b - a) / (60.0 / (song.bpm or 120.0))))
 
 
+def build_even_slots(song: SongTimeline, segment: Segment, n: int) -> list[Slot]:
+    """`n` slots of whole beats filling the segment, as even as the beats allow (the short aftermovie: one slot per
+    file, so every file gets in). With fewer beats than files, one slot per beat."""
+    beats = [b for b in song.beats if segment.start_s - 1e-6 <= b < segment.end_s - 1e-6]
+    if not beats or beats[0] - segment.start_s > 1e-6:
+        beats.insert(0, segment.start_s)
+    n = max(1, min(n, len(beats)))
+    per, extra = divmod(len(beats), n)
+    slots: list[Slot] = []
+    i = 0
+    for k in range(n):
+        size = per + (1 if k < extra else 0)
+        start = beats[i]
+        end = beats[i + size] if i + size < len(beats) else segment.end_s
+        slots.append(Slot(slot=k, section=song.section_at(start + 1e-6), beats=size, start_s=start, end_s=end,
+                          concert_t=None))
+        i += size
+    return slots
+
+
 def build_slots(song: SongTimeline, segment: Segment, *, live: bool) -> list[Slot]:
     """Slots on the song's downbeats between `segment.start_s` and `segment.end_s`.
 

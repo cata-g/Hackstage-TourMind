@@ -108,7 +108,7 @@ def _audio_plan(state, conn, song_key: str):
 
 
 def make_result(conn: psycopg.Connection, mc, *, concert_id: str, kind: str, llm=None, fan_id: str | None = None,
-                target_concert_id: str | None = None, render_id: str | None = None) -> str:
+                target_concert_id: str | None = None, render_id: str | None = None, variant: str = "default") -> str:
     """Builds and renders one result; returns the render id. Raises on failure after marking the render `failed`."""
     render_id = render_id or str(uuid.uuid4())
     mode = montage_graph.MODES[kind]
@@ -118,7 +118,7 @@ def make_result(conn: psycopg.Connection, mc, *, concert_id: str, kind: str, llm
         (render_id, concert_id, fan_id, kind, target_concert_id))
     cut_keys: dict[int, str] = {}
     try:
-        state = montage_graph.run(conn, mc, concert_id=concert_id, kind=kind, fan_id=fan_id)
+        state = montage_graph.run(conn, mc, concert_id=concert_id, kind=kind, fan_id=fan_id, variant=variant)
         song, segment, ctx = state["song"], state["segment"], state["ctx"]
         di = state["director_input"]
         participants = {m.media_id: (m.fan_id or m.media_id) for m in ctx.media}

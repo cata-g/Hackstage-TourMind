@@ -208,6 +208,8 @@ OFFICIAL_KINDS = ("aftermovie", "teaser")  # reels and carousel are P1 (#53)
 class OutputsIn(BaseModel):
     kinds: list[Literal["aftermovie", "teaser"]] = Field(min_length=1)
     target_concert_id: UUID | None = None
+    # short = a 15 s 9:16 story of the aftermovie that shows every processed file once
+    variant: Literal["default", "short"] = "default"
 
 
 @router.post("/concerts/{concert_id}/outputs", status_code=202)
@@ -223,6 +225,8 @@ async def generate_outputs(concert_id: UUID, body: OutputsIn, conn: psycopg.Asyn
                 " RETURNING id", (concert_id, kind, body.target_concert_id if kind == "teaser" else None))
             render_ids[kind] = str((await cur.fetchone())[0])
         payload = {"kinds": kinds, "render_ids": render_ids}
+        if body.variant != "default":
+            payload["variant"] = body.variant
         if body.target_concert_id:
             payload["target_concert_id"] = str(body.target_concert_id)
         job_id = await jobs.aenqueue(conn, "montage_tour", payload, concert_id=concert_id)

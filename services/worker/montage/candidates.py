@@ -16,6 +16,7 @@ from montage.types import LIVE_OUTPUTS, STAGE_SHOTS, Media, ReactionBin, Slot
 MIN_SYNC_PHOTO = 0.5
 TOP_N = 5
 SPREAD_PENALTY = 0.25  # per earlier first choice: larger than any quality gap worth keeping a clip on repeat
+SHORT_SPREAD_PENALTY = 10.0  # the short aftermovie shows every file: an unused one always comes first
 EPS = 0.05  # tolerance when checking that a clip covers a whole slot (frame rounding)
 # pro photos may be unplaced only where the exact moment does not matter (11 §6)
 PRO_UNPLACED_OUTPUTS = frozenset({"aftermovie", "carousel"})
@@ -192,7 +193,8 @@ def gather_candidates(media: list[Media], slots: list[Slot], bins: list[Reaction
             found.append((score(quality=quality, reaction=reaction, section=slot.section, shot=shot, source=m.source,
                                 own=own), m, quality, shot, reaction, own, src_in, moment))
         if not live:
-            found = [(f[0] - SPREAD_PENALTY * uses[f[1].media_id], *f[1:]) for f in found]
+            spread = SHORT_SPREAD_PENALTY if (output, variant) == ("aftermovie", "short") else SPREAD_PENALTY
+            found = [(f[0] - spread * uses[f[1].media_id], *f[1:]) for f in found]
         found.sort(key=lambda f: (-f[0], f[1].media_id))
         if not found:
             uncovered.append(slot.slot)

@@ -1179,6 +1179,13 @@ components:
             format: uuid
           - type: 'null'
           title: Target Concert Id
+        variant:
+          type: string
+          enum:
+          - default
+          - short
+          title: Variant
+          default: default
       type: object
       required:
       - kinds
