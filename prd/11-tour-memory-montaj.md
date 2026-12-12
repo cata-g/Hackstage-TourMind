@@ -210,6 +210,8 @@ Programare dinamică (Viterbi) pe sloturi: se maximizează suma scorurilor candi
 ```
 
    `renderMedia` produce MP4 H.264 + AAC. Cadrele de start se calculează din beat-urile reale ale piesei, nu dintr-un BPM fix.
+
+   Cheile din props (`audio.key`, `src_key`, `overlay.key`) se scriu `<bucket>/<cheie>`: primul segment e bucket-ul MinIO. Audio-ul din props e deja tăiat și normalizat (§9), deci începe la 0 și are `gain_db = 0`. Cardul final stă peste ultimele `duration_s` secunde ale compoziției.
 6. **Posterul:** `renderStill` cu șablonul turneului: cea mai bună poză a fanului (calitate, fețe) sau, dacă nu are poze, cel mai bun cadru din clipurile lui; plus numele turneului, orașul și data.
 7. **Caruselul** (P1): primele 10 poze după calitate, cu `consent_promo`, diverse (similaritate între embedding-uri < 0,9), cu prioritate pentru `source = 'pro'`; fiecare cu un chenar discret al turneului.
 8. La final: metadatele se șterg din fișiere (`-map_metadata -1`), se generează previzualizarea, se scrie rândul din `renders`, iar bucățile intermediare se șterg.
