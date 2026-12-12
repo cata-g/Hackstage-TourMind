@@ -7,3 +7,50 @@
 | `date-de-test/` | conținutul exact al fiecărui fișier din `testdata/` | [D00-index.md](date-de-test/D00-index.md) |
 
 Fișierele din `testdata/` și codul (inclusiv codul testelor) se fac la eveniment, după aceste documente.
+
+## Codul
+
+| Folder | Ce e | Tehnologie |
+|---|---|---|
+| `apps/web` | pagina fanului, dashboard-ul, ecranele agenților | Next.js (TypeScript) |
+| `services/api` | API-ul: autentificare, URL-uri presemnate, job-uri, agenți, SSE | FastAPI (Python 3.11) |
+| `services/worker` | Tour Memory și agenții; preia job-uri din tabelul `jobs` | Python + LangGraph |
+| `services/video` | compoziția și randarea clipurilor | Node + Remotion |
+| `contracts/` | schema DB, schemele JSON, OpenAPI: **sursa de adevăr pentru formate** | |
+| `infra/` | MinIO compilat din sursă și scriptul care creează bucket-urile | |
+| `tests/` | testele pytest (`test_tc_…`), după [teste/](teste/T00-strategie.md) | pytest |
+
+## Pornire pe o mașină curată
+
+Ai nevoie de: Docker (cu Compose v2), Python 3.11, GNU make (pe Windows: `winget install ezwinports.make`), Node 22 (doar pentru lucrul local pe `apps/web` și `services/video`).
+
+```sh
+cp .env.example .env        # opțional: compose are valori implicite pentru tot, mai puțin cheile LLM
+make up                     # construiește și pornește tot; prima dată compilează MinIO (câteva minute)
+```
+
+| Serviciu | Adresă |
+|---|---|
+| Web | http://localhost:3000 |
+| API | http://localhost:8000/api/health · documentație: http://localhost:8000/docs |
+| MinIO (S3) | http://localhost:9000 · consolă: http://localhost:9001 |
+| Mailpit | http://localhost:8025 |
+| Postgres | `localhost:5432` (utilizator, parolă și bază: `tourmind`) |
+
+## Teste
+
+```sh
+make infra        # doar postgres, minio, mailpit + bucket-urile
+make test-deps    # o singură dată
+make test         # U + I + A
+```
+
+Celelalte ținte (`migrate`, `seed`, `reset`, `gen-types`, `test-e2e`, `eval`, `perf`, `check-testdata`) se completează în issue-urile lor; `make help` le listează.
+
+## De ce MinIO e compilat din sursă
+
+Imaginea oficială `minio/minio` nu mai e publicată pe Docker Hub, quay.io cere autentificare, iar binarele de pe `dl.min.io` au fost retrase. Repo-ul upstream e arhivat, așa că `infra/minio/Dockerfile` compilează ultimul release, `RELEASE.2025-10-15T17-29-55Z`. Imaginea compilată e publicată ca `ghcr.io/cata-g/tourmind-minio:RELEASE.2025-10-15T17-29-55Z`: `docker compose up` o descarcă de acolo, iar dacă nu o găsește, o compilează local (durează, mai ales pe o rețea lentă). În CI imaginea e păstrată în cache. Bucket-urile le creează `infra/minio-init` (Python + biblioteca `minio`), fără clientul `mc`.
+
+## Timpi măsurați
+
+Se completează din `make perf` ([00 §11](prd/00-overview.md)).

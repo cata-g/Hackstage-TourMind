@@ -1,0 +1,13 @@
+{
+  "name": "@tourmind/video",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Remotion render worker (compositions and job loop come in #28)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
