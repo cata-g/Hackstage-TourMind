@@ -364,6 +364,21 @@ def merge(requirements: list[dict]) -> list[dict]:
     return out
 
 
+def attach_rows(requirements: list[dict], content: PdfContent) -> list[dict]:
+    """Keeps the input list row(s) of each requirement (`raw_text`): the stage plot finds the musician from them
+    ("Lead vocal" → vox). The rule-based variant already has them; a model answer only has the channels."""
+    table = input_list(content.tables)
+    if table is None:
+        return requirements
+    col = table.column(*_CHANNEL_HEADERS)
+    rows = [(set(channel_numbers(row[col])), " | ".join(c for c in row if c)) for row in table.rows[1:]]
+    for r in requirements:
+        wanted = set(channel_numbers(r.get("channel")))
+        if wanted and not r.get("_raw"):
+            r["_raw"] = " / ".join(text for chans, text in rows if chans & wanted) or None
+    return requirements
+
+
 def structure(content: PdfContent, llm: LLMClient | None):
     """The requirements and where they come from ('llm' or 'rules')."""
     fallback = lambda: {"requirements": rule_requirements(content)}  # noqa: E731
@@ -373,7 +388,7 @@ def structure(content: PdfContent, llm: LLMClient | None):
     outcome = retry_then_fallback(
         lambda feedback: llm.complete_json(build_prompt(content, feedback), schema, prompt_version=PROMPT_VERSION),
         lambda answer: validate_requirements(answer, content), fallback, event="rider_extract")
-    return outcome.value["requirements"], "llm" if outcome.from_llm else "rules"
+    return attach_rows(outcome.value["requirements"], content), "llm" if outcome.from_llm else "rules"
 
 
 def extract(data: bytes, llm: LLMClient | None) -> Extraction:

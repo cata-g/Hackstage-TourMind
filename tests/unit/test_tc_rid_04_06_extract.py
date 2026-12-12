@@ -8,7 +8,7 @@ import copy
 import pytest
 from llm import FakeLLM
 
-from rider.extract import (NO_CHANNEL_TABLE, SCANNED, Table, _qty, channel_check, channel_numbers, compact_channels,
+from rider.extract import (NO_CHANNEL_TABLE, SCANNED, Table, _qty, attach_rows, channel_check, channel_numbers, compact_channels,
                            extract, input_list, merge, read_pdf, rule_requirements)
 from rider.normalize import normalize
 from tests.support.rider_data import RIDER_PDF, SCANNED_PDF, mismatches
@@ -105,3 +105,10 @@ def test_tc_rid_05_scanned_pdf_gives_no_requirements():
 def test_broken_file_is_not_a_crash():
     result = extract(b"%PDF-1.4 this is not really a pdf", None)
     assert (result.status, result.error, result.items) == ("failed", "invalid_pdf", [])
+
+
+def test_model_answers_keep_their_input_list_rows(content):
+    """The stage plot (#36) needs the source row: the merged DI keeps bass, keys and playback, KSM9 the lead vocal."""
+    items = {i["item_normalized"]: i for i in merge(attach_rows(_reqs(), content))}
+    assert all(word in items["diactiv"]["raw_text"] for word in ("Bass", "Keys L/R", "Playback L/R"))
+    assert "Lead vocal" in items["shureksm9"]["raw_text"]
