@@ -134,6 +134,90 @@ paths:
                 additionalProperties: true
                 type: object
                 title: Response Demo Switch Role Api Demo Switch Role Post
+  /api/fan/sessions:
+    post:
+      tags:
+      - fan
+      summary: Create Fan Session
+      description: QR → consent → personal token (32 random bytes; only its SHA-256
+        is stored).
+      operationId: create_fan_session_api_fan_sessions_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FanSessionIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Create Fan Session Api Fan Sessions Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/fan/{fan_token}:
+    get:
+      tags:
+      - fan
+      summary: Get Fan
+      description: The fan's own files, statuses and personal results; never another
+        fan's.
+      operationId: get_fan_api_fan__fan_token__get
+      parameters:
+      - name: fan_token
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Fan Token
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Fan Api Fan  Fan Token  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - fan
+      summary: Delete Fan
+      description: '„Șterge materialele mele” (01 §5): rows, MinIO objects and personal
+        renders; official renders that used
+
+        the fan''s media get `needs_rerender` (ROL-15).'
+      operationId: delete_fan_api_fan__fan_token__delete
+      parameters:
+      - name: fan_token
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Fan Token
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/songs/{song_id}/reference:
     post:
       tags:
@@ -713,6 +797,7 @@ components:
           - type: number
             minimum: 0.0
           - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Cost Total Ron
         ticket_price_ron:
@@ -720,6 +805,7 @@ components:
           - type: number
             exclusiveMinimum: 0.0
           - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,10}|(?=[\d.]{1,13}0*$)\d{0,10}\.\d{0,2}0*$)
           - type: 'null'
           title: Ticket Price Ron
         fees_pct:
@@ -728,6 +814,7 @@ components:
             exclusiveMaximum: 1.0
             minimum: 0.0
           - type: string
+            pattern: ^(?!^[-+.]*$)[+-]?0*(?:\d{0,1}|(?=[\d.]{1,6}0*$)\d{0,1}\.\d{0,4}0*$)
           - type: 'null'
           title: Fees Pct
       additionalProperties: false
@@ -758,6 +845,39 @@ components:
       required:
       - decision
       title: Decision
+    FanSessionIn:
+      properties:
+        concert_code:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Concert Code
+        consent_processing:
+          type: boolean
+          const: true
+          title: Consent Processing
+        consent_promo:
+          type: boolean
+          title: Consent Promo
+          default: false
+        consent_version:
+          type: string
+          maxLength: 50
+          minLength: 1
+          title: Consent Version
+        email:
+          anyOf:
+          - type: string
+            maxLength: 320
+          - type: 'null'
+          title: Email
+      additionalProperties: false
+      type: object
+      required:
+      - concert_code
+      - consent_processing
+      - consent_version
+      title: FanSessionIn
     HTTPValidationError:
       properties:
         detail:
