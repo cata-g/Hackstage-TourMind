@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "post_proposal.schema.json",
+  "title": "Promotion post proposal (23 §9)",
+  "description": "A promotion post for an upcoming concert, with the teaser made from an earlier concert's fan clips. Stored in approvals.payload with kind = 'post' and ref_id = the teaser render. Nothing is posted automatically.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_concert_id", "source_concert_id", "teaser_render_id", "caption", "hashtags", "platforms",
+               "proposed_at", "targeting_note"],
+  "properties": {
+    "target_concert_id": { "type": "string", "format": "uuid", "description": "The concert promoted" },
+    "source_concert_id": {
+      "type": ["string", "null"], "format": "uuid",
+      "description": "The played concert whose clips make the teaser; null when there is none"
+    },
+    "teaser_render_id": {
+      "type": ["string", "null"], "format": "uuid",
+      "description": "renders.id of the teaser; null = text only (\"fără teaser\", 23 §16)"
+    },
+    "caption": {
+      "type": "string", "minLength": 1, "maxLength": 150,
+      "description": "Romanian, at most 150 characters without the hashtags"
+    },
+    "hashtags": {
+      "type": "array", "maxItems": 5,
+      "items": { "type": "string", "pattern": "^#[^\\s#]+$" }
+    },
+    "platforms": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "enum": ["instagram_reels", "tiktok"] }
+    },
+    "proposed_at": {
+      "type": "string", "format": "date-time",
+      "description": "Local time with offset, e.g. 2027-03-02T19:00:00+02:00"
+    },
+    "targeting_note": { "type": "string", "description": "Text only, e.g. \"Promovează în zona Brașov.\"" },
+    "note": { "type": ["string", "null"], "description": "e.g. \"fără teaser\"" }
+  }
+}
