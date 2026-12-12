@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "setlist_proposal.schema.json",
+  "title": "Setlist proposal (23 §8)",
+  "description": "Reordered planned setlist for an upcoming concert. Songs are songs.ref; positions are 1-based. Stored in approvals.payload with kind = 'setlist'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["target_concert_id", "data_basis", "previous_setlist", "setlist", "changes"],
+  "properties": {
+    "target_concert_id": { "type": "string", "format": "uuid" },
+    "data_basis": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the scores are based on, e.g. \"1 concert (Cluj, date demonstrative)\""
+    },
+    "previous_setlist": {
+      "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 },
+      "description": "The planned order before this proposal"
+    },
+    "setlist": {
+      "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 },
+      "description": "The proposed order"
+    },
+    "changes": {
+      "type": "array",
+      "description": "Every song whose position changes, with the reason",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["song", "from", "to", "reason"],
+        "properties": {
+          "song": { "type": "string", "minLength": 1 },
+          "from": { "type": "integer", "minimum": 1 },
+          "to": { "type": "integer", "minimum": 1 },
+          "reason": { "type": "string", "minLength": 1, "maxLength": 300 }
+        }
+      }
+    }
+  }
+}
