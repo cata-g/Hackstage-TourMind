@@ -151,7 +151,7 @@ def test_tc_tmi_08_hevc_and_heic_processing(db_url, mc, tmp_path: Path):
 
     # 1. HEVC .mov -> H.264 8-bit yuv420p proxy playable in Chrome
     assert mov_row[0] == "video" and mov_row[1] == "video/quicktime" and mov_row[2] == mov_sha
-    assert mov_row[6] == "processing"
+    assert mov_row[6] in ("placed", "unplaced")
     proxy_local = tmp_path / "proxy_out.mp4"
     mc.fget_object("derived", mov_row[3], str(proxy_local))
     p_info = _ffprobe(proxy_local)
@@ -230,6 +230,7 @@ def test_tc_tmi_11_video_proxy_audio_and_thumbs(db_url, api_url, mc, tmp_path: P
             "-display_rotation:v:0", "-90",
             "-i", str(unrotated_path),
             "-c", "copy",
+            "-movflags", "+use_metadata_tags",
             "-metadata", "com.apple.quicktime.location.ISO6709=+46.7712+023.6236+345.000/",
             "-metadata", "com.apple.quicktime.creationdate=2027-02-27T21:20:00+02:00",
             str(clip_path),
@@ -264,7 +265,7 @@ def test_tc_tmi_11_video_proxy_audio_and_thumbs(db_url, api_url, mc, tmp_path: P
 
     assert len(sse_media_events) >= 2
     assert sse_media_events[0]["status"] == "processing"
-    assert sse_media_events[-1].get("stage") == "preprocessed"
+    assert sse_media_events[-1]["status"] in ("placed", "unplaced")
 
     with psycopg.connect(db_url) as conn:
         proxy_key, audio_key, thumbs_prefix, width, height, rotation, meta = conn.execute(
