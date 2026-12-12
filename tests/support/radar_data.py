@@ -109,3 +109,42 @@ def seed_radar(conn: psycopg.Connection) -> dict:
         conn.execute("INSERT INTO tour_members (tour_id, user_id, role) VALUES (%s, %s, %s)", (ids["tour"], user, role))
         ids["users"][local] = user
     return ids
+
+
+# D01 §1.2: ref, title, tempo (the 14 songs of the standard setlist; position 14 `acasa` is the encore)
+SONGS = [
+    ("inceput", "Început", "up"), ("drumul", "Drumul", "up"), ("neon", "Neon", "up"),
+    ("ploaie", "Ploaie de vară", "slow"), ("fara-harta", "Fără hartă", "up"), ("scrisoare", "Scrisoare", "slow"),
+    ("liniste", "Liniște", "slow"), ("foc", "Foc", "up"), ("ecou", "Ecou", "up"), ("oras", "Oraș de noapte", "up"),
+    ("valuri", "Valuri", "up"), ("doi", "Doi", "up"), ("ultimul-tren", "Ultimul tren", "up"), ("acasa", "Acasă", "up"),
+]
+DURATIONS = {"inceput": 250, "drumul": 225, "neon": 210, "ploaie": 260, "fara-harta": 235, "scrisoare": 280,
+             "liniste": 245, "foc": 200, "ecou": 270, "oras": 230, "valuri": 240, "doi": 215, "ultimul-tren": 255,
+             "acasa": 300}
+
+# D04 §1: ref → (mean, n_users, n_clips); no song is insufficient
+CLUJ_REACTIONS = {
+    "inceput": (0.52, 14, 18), "drumul": (0.61, 16, 21), "neon": (0.74, 22, 29), "ploaie": (0.38, 8, 10),
+    "fara-harta": (0.57, 15, 19), "scrisoare": (0.33, 6, 7), "liniste": (0.29, 3, 4), "foc": (0.81, 27, 38),
+    "ecou": (0.88, 33, 46), "oras": (0.66, 19, 25), "valuri": (0.59, 14, 18), "doi": (0.71, 21, 28),
+    "ultimul-tren": (0.64, 17, 22), "acasa": (0.90, 30, 41),
+}
+
+
+def seed_setlists(conn: psycopg.Connection, ids: dict, *, cluj_reactions: bool = True) -> None:
+    """Songs, the standard setlist for the 4 tour concerts and (optionally) the Cluj reactions of D04."""
+    song_ids = {}
+    for ref, title, tempo in SONGS:
+        song_ids[ref] = conn.execute(
+            "INSERT INTO songs (tour_id, ref, title, duration_s, tempo, is_title_track) VALUES (%s, %s, %s, %s, %s, %s)"
+            " RETURNING id", (ids["tour"], ref, title, DURATIONS[ref], tempo, ref == "ecou")).fetchone()[0]
+    for concert in ids["concerts"].values():
+        for position, (ref, *_rest) in enumerate(SONGS, start=1):
+            conn.execute("INSERT INTO setlist (concert_id, position, song_id, is_encore) VALUES (%s, %s, %s, %s)",
+                         (concert, position, song_ids[ref], ref == "acasa"))
+    if cluj_reactions:
+        for ref, (mean, n_users, n_clips) in CLUJ_REACTIONS.items():
+            conn.execute("INSERT INTO reactions (concert_id, song_id, mean, n_clips, n_users, insufficient)"
+                         " VALUES (%s, %s, %s, %s, %s, false)",
+                         (ids["concerts"]["ecou-cluj"], song_ids[ref], mean, n_clips, n_users))
+    ids["songs"] = song_ids
