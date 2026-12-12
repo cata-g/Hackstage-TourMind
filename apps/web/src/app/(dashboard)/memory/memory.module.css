@@ -1,0 +1,80 @@
+/* Tour Memory processing panel (10 §14). Status colours come from the design tokens in globals.css. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.toolbar select,
+.filters select,
+.form input {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.figure {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.figure dt { color: var(--color-muted); font-size: 0.875rem; }
+.figure dd { margin: var(--space-1) 0 0; font-size: 1.75rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.figure small { display: block; margin-top: var(--space-1); color: var(--color-muted); font-size: 0.8125rem; font-weight: 400; }
+
+.section {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.section h2 { margin: 0 0 var(--space-3); font-size: 1.125rem; }
+
+.coverage { display: grid; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.coverage li { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(120px, 2fr) auto; gap: var(--space-3); align-items: center; }
+.bar { position: relative; height: 10px; border-radius: 5px; background: var(--status-grey-bg); overflow: hidden; }
+.bar > span { position: absolute; inset: 0 auto 0 0; background: var(--color-accent); }
+.num { font-variant-numeric: tabular-nums; color: var(--color-muted); font-size: 0.875rem; white-space: nowrap; }
+
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-3); }
+
+.tableWrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.table th, .table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; }
+.table th { color: var(--color-muted); font-weight: 500; white-space: nowrap; }
+.table tr[data-hidden="true"] td { opacity: 0.55; }
+.thumb { width: 64px; height: 40px; object-fit: cover; border-radius: 4px; background: var(--status-grey-bg); display: block; }
+.thumbEmpty { width: 64px; height: 40px; border-radius: 4px; background: var(--status-grey-bg); }
+
+.form { display: grid; gap: var(--space-3); }
+.formRow { display: grid; grid-template-columns: minmax(120px, 1fr) 140px; gap: var(--space-3); align-items: center; }
+.formRow input { width: 100%; font-variant-numeric: tabular-nums; }
+.hint { margin: 0; color: var(--color-muted); font-size: 0.875rem; }
+.notice { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: var(--status-grey-bg); color: var(--status-grey-text); }
+.notice[data-kind="error"] { background: var(--status-red-bg); color: var(--status-red-text); }
+.notice[data-kind="ok"] { background: var(--status-green-bg); color: var(--status-green-text); }
+
+@media (max-width: 720px) {
+  .coverage li { grid-template-columns: 1fr; }
+}

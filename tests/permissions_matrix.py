@@ -100,6 +100,20 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         ok_statuses=frozenset({200, 201, 202, 204, 422, 501}),
     ),
     MatrixRow(
+        action="ingest_panel_read",
+        method="GET",
+        route_template="/api/concerts/{concert_id}/ingest",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/ingest",
+    ),
+    MatrixRow(
+        action="media_list",
+        method="GET",
+        route_template="/api/concerts/{concert_id}/media",
+        allowed_roles=frozenset({"tour_manager", "artist"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/media",
+    ),
+    MatrixRow(
         action="media_hide",
         method="PATCH",
         route_template="/api/media/{media_id}",
