@@ -181,6 +181,30 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         build_path=lambda _w: "/api/copilot/ask",
         body={"question": "La ce oră e soundcheck-ul?"},
     ),
+    # Rider Auditor (21 §7, #35): the label does not see the rider (21 §2)
+    MatrixRow(
+        action="rider_upload",
+        method="POST",
+        route_template="/api/tours/{tour_id}/riders",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/tours/{w['tour']}/riders?filename=matrix.pdf",
+        body="%PDF-1.4 matrix",
+        headers={"Content-Type": "application/pdf"},
+    ),
+    MatrixRow(
+        action="riders_list",
+        method="GET",
+        route_template="/api/tours/{tour_id}/riders",
+        allowed_roles=frozenset({"tour_manager", "artist", "crew"}),
+        build_path=lambda w: f"/api/tours/{w['tour']}/riders",
+    ),
+    MatrixRow(
+        action="rider_read",
+        method="GET",
+        route_template="/api/riders/{rider_id}",
+        allowed_roles=frozenset({"tour_manager", "artist", "crew"}),
+        build_path=lambda w: f"/api/riders/{w['rider_id']}",
+    ),
 ]
 
 

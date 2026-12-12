@@ -1,0 +1,272 @@
+{
+  "tour": {
+    "name": "Ecou",
+    "artist_name": "Artist X",
+    "artist_tone": "cald, direct, energic",
+    "artist_approval_required": false,
+    "aftermovie_song": "live-1"
+  },
+  "songs": [
+    {
+      "ref": "inceput",
+      "title": "Început",
+      "duration_s": 250,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "drumul",
+      "title": "Drumul",
+      "duration_s": 225,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "neon",
+      "title": "Neon",
+      "duration_s": 210,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "ploaie",
+      "title": "Ploaie de vară",
+      "duration_s": 260,
+      "tempo": "slow",
+      "is_title_track": false
+    },
+    {
+      "ref": "fara-harta",
+      "title": "Fără hartă",
+      "duration_s": 235,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "scrisoare",
+      "title": "Scrisoare",
+      "duration_s": 280,
+      "tempo": "slow",
+      "is_title_track": false
+    },
+    {
+      "ref": "liniste",
+      "title": "Liniște",
+      "duration_s": 245,
+      "tempo": "slow",
+      "is_title_track": false
+    },
+    {
+      "ref": "foc",
+      "title": "Foc",
+      "duration_s": 200,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "ecou",
+      "title": "Ecou",
+      "duration_s": 270,
+      "tempo": "up",
+      "is_title_track": true,
+      "sections": "reference/ecou.sections.json"
+    },
+    {
+      "ref": "oras",
+      "title": "Oraș de noapte",
+      "duration_s": 230,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "valuri",
+      "title": "Valuri",
+      "duration_s": 240,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "doi",
+      "title": "Doi",
+      "duration_s": 215,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "ultimul-tren",
+      "title": "Ultimul tren",
+      "duration_s": 255,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "acasa",
+      "title": "Acasă",
+      "duration_s": 300,
+      "tempo": "up",
+      "is_title_track": false
+    },
+    {
+      "ref": "live-1",
+      "title": "Piesa live 1",
+      "duration_s": 215,
+      "tempo": "up",
+      "is_title_track": false,
+      "reference": "reference/live-1.wav",
+      "sections": "reference/live-1.sections.json"
+    },
+    {
+      "ref": "live-2",
+      "title": "Piesa live 2",
+      "duration_s": 240,
+      "tempo": "up",
+      "is_title_track": false,
+      "reference": "reference/live-2.wav",
+      "sections": "reference/live-2.sections.json"
+    }
+  ],
+  "concerts": [
+    {
+      "code": "ecou-demo",
+      "venue": "sala-live",
+      "date": "2026-12-12",
+      "stage_time": "20:00",
+      "status": "today",
+      "uploads_open": true,
+      "ticket_price_ron": null,
+      "fees_pct": null,
+      "cost_total_ron": null,
+      "cost_source": null,
+      "data_label": "real",
+      "setlist": [
+        "live-1",
+        "live-2"
+      ],
+      "encore": []
+    },
+    {
+      "code": "ecou-cluj",
+      "venue": "hala-somes",
+      "date": "2027-02-27",
+      "stage_time": "21:00",
+      "status": "done",
+      "uploads_open": false,
+      "ticket_price_ron": 120,
+      "fees_pct": 0.1,
+      "cost_total_ron": null,
+      "cost_source": null,
+      "data_label": "demonstrativ",
+      "setlist": [
+        "inceput",
+        "drumul",
+        "neon",
+        "ploaie",
+        "fara-harta",
+        "scrisoare",
+        "liniste",
+        "foc",
+        "ecou",
+        "oras",
+        "valuri",
+        "doi",
+        "ultimul-tren"
+      ],
+      "encore": [
+        "acasa"
+      ]
+    },
+    {
+      "code": "ecou-iasi",
+      "venue": "sala-copou",
+      "date": "2027-03-06",
+      "stage_time": "21:00",
+      "status": "planned",
+      "uploads_open": false,
+      "ticket_price_ron": 120,
+      "fees_pct": 0.1,
+      "cost_total_ron": 62000,
+      "cost_source": "manual",
+      "data_label": "demonstrativ",
+      "setlist": [
+        "inceput",
+        "drumul",
+        "neon",
+        "ploaie",
+        "fara-harta",
+        "scrisoare",
+        "liniste",
+        "foc",
+        "ecou",
+        "oras",
+        "valuri",
+        "doi",
+        "ultimul-tren"
+      ],
+      "encore": [
+        "acasa"
+      ]
+    },
+    {
+      "code": "ecou-brasov",
+      "venue": "arena-tampa",
+      "date": "2027-03-20",
+      "stage_time": "21:00",
+      "status": "planned",
+      "uploads_open": false,
+      "ticket_price_ron": 120,
+      "fees_pct": 0.1,
+      "cost_total_ron": 75000,
+      "cost_source": "manual",
+      "data_label": "demonstrativ",
+      "setlist": [
+        "inceput",
+        "drumul",
+        "neon",
+        "ploaie",
+        "fara-harta",
+        "scrisoare",
+        "liniste",
+        "foc",
+        "ecou",
+        "oras",
+        "valuri",
+        "doi",
+        "ultimul-tren"
+      ],
+      "encore": [
+        "acasa"
+      ]
+    },
+    {
+      "code": "ecou-timisoara",
+      "venue": "clubul-bega",
+      "date": "2027-03-27",
+      "stage_time": "21:00",
+      "status": "planned",
+      "uploads_open": false,
+      "ticket_price_ron": 120,
+      "fees_pct": 0.1,
+      "cost_total_ron": null,
+      "cost_source": null,
+      "data_label": "demonstrativ",
+      "setlist": [
+        "inceput",
+        "drumul",
+        "neon",
+        "ploaie",
+        "fara-harta",
+        "scrisoare",
+        "liniste",
+        "foc",
+        "ecou",
+        "oras",
+        "valuri",
+        "doi",
+        "ultimul-tren"
+      ],
+      "encore": [
+        "acasa"
+      ]
+    }
+  ]
+}

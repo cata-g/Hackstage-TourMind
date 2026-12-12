@@ -66,6 +66,14 @@ def world(db_url):
             " VALUES (%s, 'pro', 'video', 'raw/test.mp4', 'deadbeef', 'video/mp4', 1024, 'uploaded', true) RETURNING id",
             (data["concerts"]["ecou-cluj"],),
         ).fetchone()[0]
+        # A rider (21 §7, #35), so the rider endpoints have a valid id.
+        document = conn.execute(
+            "INSERT INTO documents (tour_id, kind, title, storage_key, mime, visibility) VALUES"
+            " (%s, 'rider', 'rider.pdf', 'tours/x/docs/x.pdf', 'application/pdf', 'team') RETURNING id",
+            (data["tour"],)).fetchone()[0]
+        data["rider_id"] = conn.execute(
+            "INSERT INTO riders (tour_id, document_id, version) VALUES (%s, %s, 1) RETURNING id",
+            (data["tour"], document)).fetchone()[0]
         data["role_users"] = role_users
         data["media_id"] = media_id
         return data

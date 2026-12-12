@@ -1,0 +1,20 @@
+{
+  "concert": "ecou-cluj",
+  "kpis": {"participants": 186, "clips": 412, "photos": 960, "clips_placed": 389},
+  "songs": [
+    {"song": "inceput", "position": 1, "start_t": 15, "end_t": 265, "mean": 0.52, "peak": 0.66, "t_peak": 140, "n_users": 14, "n_clips": 18},
+    {"song": "drumul", "position": 2, "start_t": 340, "end_t": 565, "mean": 0.61, "peak": 0.74, "t_peak": 450, "n_users": 16, "n_clips": 21},
+    {"song": "neon", "position": 3, "start_t": 650, "end_t": 860, "mean": 0.74, "peak": 0.85, "t_peak": 740, "n_users": 22, "n_clips": 29},
+    {"song": "ploaie", "position": 4, "start_t": 970, "end_t": 1230, "mean": 0.38, "peak": 0.52, "t_peak": 1130, "n_users": 8, "n_clips": 10},
+    {"song": "fara-harta", "position": 5, "start_t": 1300, "end_t": 1535, "mean": 0.57, "peak": 0.7, "t_peak": 1410, "n_users": 15, "n_clips": 19},
+    {"song": "scrisoare", "position": 6, "start_t": 1655, "end_t": 1935, "mean": 0.33, "peak": 0.45, "t_peak": 1820, "n_users": 6, "n_clips": 7},
+    {"song": "liniste", "position": 7, "start_t": 1995, "end_t": 2240, "mean": 0.29, "peak": 0.41, "t_peak": 2150, "n_users": 3, "n_clips": 4},
+    {"song": "foc", "position": 8, "start_t": 2335, "end_t": 2535, "mean": 0.81, "peak": 0.92, "t_peak": 2430, "n_users": 27, "n_clips": 38},
+    {"song": "ecou", "position": 9, "start_t": 2670, "end_t": 2940, "mean": 0.88, "peak": 0.96, "t_peak": 2710, "n_users": 33, "n_clips": 46},
+    {"song": "oras", "position": 10, "start_t": 3030, "end_t": 3260, "mean": 0.66, "peak": 0.79, "t_peak": 3140, "n_users": 19, "n_clips": 25},
+    {"song": "valuri", "position": 11, "start_t": 3340, "end_t": 3580, "mean": 0.59, "peak": 0.72, "t_peak": 3460, "n_users": 14, "n_clips": 18},
+    {"song": "doi", "position": 12, "start_t": 3680, "end_t": 3895, "mean": 0.71, "peak": 0.83, "t_peak": 3790, "n_users": 21, "n_clips": 28},
+    {"song": "ultimul-tren", "position": 13, "start_t": 3980, "end_t": 4235, "mean": 0.64, "peak": 0.77, "t_peak": 4120, "n_users": 17, "n_clips": 22},
+    {"song": "acasa", "position": 14, "start_t": 4475, "end_t": 4775, "mean": 0.9, "peak": 0.95, "t_peak": 4680, "n_users": 30, "n_clips": 41}
+  ]
+}

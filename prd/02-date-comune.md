@@ -74,7 +74,7 @@ Gradul de ocupare se calculează prin join (`ticket_sales` + `concerts`/`venues`
 
 ### 3.4 Rider (21)
 
-**`riders`** · id*, tour_id*, document_id* → documents, version*
+**`riders`** · id*, tour_id*, document_id* → documents, version*, status* ∈ {`pending`, `done`, `failed`}, extraction (jsonb: rezultatul verificării extragerii, cu mesajul și canalele, [21 §5.1](21-rider-auditor.md)), error (de exemplu `scanned_pdf`)
 
 **`rider_items`** · id*, rider_id* → riders, category*, item*, item_normalized*, qty*, channel (text, de exemplu `"12"` sau `"8-10, 15-16"`), spec (jsonb: dimensiuni minime pentru `stage` și `riser`, de exemplu `{"min_w_m":10,"min_d_m":6}`), brought_by_band* (bool), notes, source_page, raw_text
 

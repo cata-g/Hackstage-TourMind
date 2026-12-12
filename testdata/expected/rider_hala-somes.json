@@ -1,0 +1,47 @@
+{
+  "venue": "hala-somes",
+  "counts": {
+    "green": 20,
+    "yellow": 2,
+    "red": 2
+  },
+  "non_green": [
+    {
+      "item_normalized": "32acee",
+      "status": "red",
+      "rider_qty": 3,
+      "venue_qty": 2
+    },
+    {
+      "item_normalized": "wedge",
+      "status": "red",
+      "rider_qty": 5,
+      "venue_qty": 4
+    },
+    {
+      "item_normalized": "diactiv",
+      "status": "yellow",
+      "rider_qty": 6,
+      "venue_qty": 4,
+      "reason_contains": "se pot aduce"
+    },
+    {
+      "item_normalized": "shureksm9",
+      "status": "yellow",
+      "venue_item": "shurebeta58a",
+      "reason_contains": "echivalent"
+    }
+  ],
+  "stage_plot": {
+    "red": [
+      "mon5",
+      "power-sl"
+    ],
+    "yellow": [
+      "vox",
+      "bass",
+      "keys",
+      "playback"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "venue": "clubul-bega",
+  "counts": {
+    "green": 21,
+    "yellow": 1,
+    "red": 2
+  },
+  "non_green": [
+    {
+      "item_normalized": "scena",
+      "status": "red",
+      "rider_spec": {
+        "min_w_m": 10,
+        "min_d_m": 6
+      },
+      "venue_spec": {
+        "w_m": 9,
+        "d_m": 5
+      }
+    },
+    {
+      "item_normalized": "praticabil",
+      "status": "red",
+      "rider_spec": {
+        "min_w_m": 2,
+        "min_d_m": 2
+      },
+      "venue_spec": {
+        "w_m": 2,
+        "d_m": 1.5
+      }
+    },
+    {
+      "item_normalized": "32acee",
+      "status": "yellow",
+      "reason_contains": "nu menționează"
+    }
+  ],
+  "stage_plot": {
+    "red": [
+      "stage",
+      "drums"
+    ],
+    "yellow": [
+      "power-sl"
+    ]
+  }
+}

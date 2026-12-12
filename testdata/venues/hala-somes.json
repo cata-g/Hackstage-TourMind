@@ -1,0 +1,101 @@
+{
+  "name": "Hala Someș",
+  "city": "Cluj-Napoca",
+  "lat": 46.77,
+  "lon": 23.59,
+  "capacity_total": 1200,
+  "stage": {
+    "width_m": 12,
+    "depth_m": 7
+  },
+  "power_32a_circuits": 2,
+  "language": "ro",
+  "rent_price_ron": null,
+  "prep_hours": 6,
+  "equipment": [
+    {
+      "category": "monitor",
+      "item": "wedge",
+      "qty": 4
+    },
+    {
+      "category": "monitor",
+      "item": "sidefill",
+      "qty": 2
+    },
+    {
+      "category": "monitor",
+      "item": "drum fill",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM58",
+      "qty": 6
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM57",
+      "qty": 6
+    },
+    {
+      "category": "mic",
+      "item": "Shure Beta 91A",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure Beta 58A",
+      "qty": 2
+    },
+    {
+      "category": "di",
+      "item": "DI activ",
+      "qty": 4
+    },
+    {
+      "category": "riser",
+      "item": "praticabil",
+      "qty": 1,
+      "spec": {
+        "w_m": 2,
+        "d_m": 2
+      }
+    }
+  ],
+  "zones": [
+    {
+      "code": "A",
+      "name": "Standing față",
+      "type": "standing",
+      "capacity": 800,
+      "geometry": {
+        "kind": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 600,
+        "h": 300
+      }
+    },
+    {
+      "code": "B",
+      "name": "Tribună",
+      "type": "seated",
+      "capacity": 400,
+      "geometry": {
+        "kind": "rect",
+        "x": 0,
+        "y": 320,
+        "w": 600,
+        "h": 150
+      }
+    }
+  ],
+  "rules_text": "Standurile de merch doar în foaier. Nu se lipesc afișe pe fațadă fără acord.",
+  "contact": {
+    "name": "Mihai P.",
+    "email": "productie@exemplu.ro",
+    "phone": "+40 7xx xxx xxx"
+  },
+  "data_label": "demonstrativ"
+}

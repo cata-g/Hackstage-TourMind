@@ -9,6 +9,7 @@ import { apiJson } from "@/lib/api";
 import { useEvents } from "@/lib/useEvents";
 import { errorText } from "./format";
 import { MediaTable, type Filters } from "./MediaTable";
+import { ConcertControls } from "./ConcertControls";
 import { Coverage, Figures } from "./Panels";
 import { SongStarts } from "./SongStarts";
 import type { ConcertOption, IngestPanel, MediaItem, MediaList, TourConcerts } from "./types";
@@ -34,6 +35,7 @@ export function MemoryScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [recomputing, setRecomputing] = useState(false);
+  const [patching, setPatching] = useState(false);
   const isManager = tour?.role === "tour_manager";
 
   const loadConcerts = useCallback(async () => {
@@ -108,6 +110,24 @@ export function MemoryScreen() {
     }
   };
 
+  const patchConcert = async (change: { uploads_open?: boolean; status?: "done" }) => {
+    if (!selected) return;
+    setPatching(true);
+    try {
+      const res = await apiJson<{ uploads_open: boolean; status: IngestPanel["status"] }>(`/api/concerts/${selected}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(change),
+      });
+      setPanel((p) => p && { ...p, uploads_open: res.uploads_open, status: res.status });
+      setNotice({ kind: "ok", text: change.status === "done"
+        ? "Concertul e marcat ca încheiat: raportul se poate genera din Show Report."
+        : res.uploads_open ? "Încărcarea e deschisă." : "Încărcarea e închisă." });
+    } catch (err) {
+      setNotice({ kind: "error", text: errorText(err) });
+    } finally {
+      setPatching(false);
+    }
+  };
+
   const saveStarts = async (songs: { position: number; song_id: string; start_t: number }[]) => {
     if (!selected) return;
     setSaving(true);
@@ -153,6 +173,10 @@ export function MemoryScreen() {
           </button>
         )}
         <button type="button" className="button" onClick={refresh}>Reîncarcă</button>
+        {isManager && panel && (
+          <ConcertControls status={panel.status} uploadsOpen={panel.uploads_open} busy={patching} demo={demo}
+            onPatch={patchConcert} />
+        )}
       </div>
 
       {notice && <p className={styles.notice} data-kind={notice.kind} data-testid="notice" role={notice.kind === "error" ? "alert" : "status"}>{notice.text}</p>}

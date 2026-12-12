@@ -1,0 +1,17 @@
+{
+  "name": "sala concertului live",
+  "city": "București",
+  "lat": 44.43,
+  "lon": 26.1,
+  "capacity_total": 500,
+  "stage": null,
+  "power_32a_circuits": null,
+  "language": "ro",
+  "rent_price_ron": null,
+  "prep_hours": null,
+  "equipment": [],
+  "zones": [],
+  "rules_text": null,
+  "contact": null,
+  "data_label": "real"
+}

@@ -1,0 +1,9 @@
+[
+  { "days_before": 60, "expected_share": 0.15 },
+  { "days_before": 45, "expected_share": 0.30 },
+  { "days_before": 27, "expected_share": 0.45 },
+  { "days_before": 20, "expected_share": 0.62 },
+  { "days_before": 14, "expected_share": 0.70 },
+  { "days_before": 6, "expected_share": 0.82 },
+  { "days_before": 0, "expected_share": 1.00 }
+]

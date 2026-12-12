@@ -1,0 +1,87 @@
+{
+  "name": "Sala Copou",
+  "city": "Iași",
+  "lat": 47.16,
+  "lon": 27.59,
+  "capacity_total": 900,
+  "stage": {
+    "width_m": 10,
+    "depth_m": 6
+  },
+  "power_32a_circuits": 3,
+  "language": "ro",
+  "rent_price_ron": 15000,
+  "prep_hours": 5,
+  "equipment": [
+    {
+      "category": "monitor",
+      "item": "wedge",
+      "qty": 5
+    },
+    {
+      "category": "monitor",
+      "item": "drum fill",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM58",
+      "qty": 4
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM57",
+      "qty": 6
+    },
+    {
+      "category": "mic",
+      "item": "Shure Beta 91A",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure KSM9",
+      "qty": 1
+    },
+    {
+      "category": "di",
+      "item": "DI activ",
+      "qty": 6
+    }
+  ],
+  "zones": [
+    {
+      "code": "A",
+      "name": "Parter",
+      "type": "standing",
+      "capacity": 600,
+      "geometry": {
+        "kind": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 500,
+        "h": 300
+      }
+    },
+    {
+      "code": "B",
+      "name": "Balcon",
+      "type": "seated",
+      "capacity": 300,
+      "geometry": {
+        "kind": "rect",
+        "x": 0,
+        "y": 320,
+        "w": 500,
+        "h": 120
+      }
+    }
+  ],
+  "rules_text": "Merch doar în holul de la intrare. Backstage-ul se închide la 01:00. Fără fum greu: detectoarele de fum sunt sensibile.",
+  "contact": {
+    "name": "Elena V.",
+    "email": "tehnic.copou@exemplu.ro",
+    "phone": "+40 7xx xxx xxx"
+  },
+  "data_label": "demonstrativ"
+}

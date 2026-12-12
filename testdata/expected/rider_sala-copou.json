@@ -1,0 +1,30 @@
+{
+  "venue": "sala-copou",
+  "counts": {
+    "green": 22,
+    "yellow": 1,
+    "red": 1
+  },
+  "non_green": [
+    {
+      "item_normalized": "sidefill",
+      "status": "red",
+      "rider_qty": 2,
+      "venue_qty": 0
+    },
+    {
+      "item_normalized": "praticabil",
+      "status": "yellow",
+      "reason_contains": "nu menționează"
+    }
+  ],
+  "stage_plot": {
+    "red": [
+      "sidefill-l",
+      "sidefill-r"
+    ],
+    "yellow": [
+      "drums"
+    ]
+  }
+}

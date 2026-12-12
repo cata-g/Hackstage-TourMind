@@ -711,6 +711,109 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/tours/{tour_id}/riders:
+    post:
+      tags:
+      - rider
+      summary: Upload Rider
+      description: 'The rider PDF as the request body (`Content-Type: application/pdf`):
+        stores the document, creates the next
+
+        version of the tour rider and starts `rider_extract` (21 §5.1). Older versions
+        stay in the history (21 §10).'
+      operationId: upload_rider_api_tours__tour_id__riders_post
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      - name: filename
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 200
+          default: rider.pdf
+          title: Filename
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Upload Rider Api Tours  Tour Id  Riders Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - rider
+      summary: List Riders
+      description: Every version of the tour rider, newest first (the audit uses the
+        newest, 21 §10).
+      operationId: list_riders_api_tours__tour_id__riders_get
+      parameters:
+      - name: tour_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Tour Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response List Riders Api Tours  Tour Id  Riders Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/riders/{rider_id}:
+    get:
+      tags:
+      - rider
+      summary: Get Rider
+      description: The extracted requirements, by category with their source page,
+        and the extraction check (21 §8).
+      operationId: get_rider_api_riders__rider_id__get
+      parameters:
+      - name: rider_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Rider Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Rider Api Riders  Rider Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/tours/{tour_id}/ticket-sales:
     post:
       tags:
