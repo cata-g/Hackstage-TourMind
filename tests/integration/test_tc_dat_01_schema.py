@@ -61,7 +61,7 @@ EXPECTED = {
              "started_at": N, "finished_at": N},
     "ticket_sales": {"id": R, "concert_id": R, "date": R, "zone_id": N, "sold": R, "source": R},
     "sales_curve": {"days_before": R, "expected_share": R},
-    "riders": {"id": R, "tour_id": R, "document_id": R, "version": R},
+    "riders": {"id": R, "tour_id": R, "document_id": R, "version": R, "status": R, "extraction": N, "error": N},
     "rider_items": {"id": R, "rider_id": R, "category": R, "item": R, "item_normalized": R, "qty": R,
                     "channel": N, "spec": N, "brought_by_band": R, "notes": N, "source_page": N, "raw_text": N},
     "rider_audits": {"id": R, "rider_id": R, "concert_id": R, "venue_id": R, "status": R, "counts": N,
@@ -110,7 +110,7 @@ def empty_db():
 @pytest.fixture(scope="module")
 def migrated(empty_db):
     applied = migrate(empty_db)
-    assert applied == ["0001_init"]
+    assert applied == ["0001_init", "0002_rider_extraction"]
     return empty_db
 
 
