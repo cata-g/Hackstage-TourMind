@@ -1,5 +1,6 @@
 """Rider Auditor jobs (PRD 21): `rider_extract` reads the rider PDF and stores its requirements (#35);
 `rider_audit` compares them with a venue sheet, draws the stage plot (#36) and writes the email (#37)."""
+import logging
 import os
 
 import psycopg
@@ -9,6 +10,8 @@ from tourmind_common.storage import client_from_env as minio_from_env
 
 from rider import audit, email
 from rider.extract import extract, save
+
+log = logging.getLogger(__name__)
 
 
 def llm_client():
@@ -49,5 +52,13 @@ def rider_audit(job: Job) -> None:
         except Exception as exc:
             audit.record_failure(conn, p["rider_id"], p["concert_id"], p["venue_id"], f"{type(exc).__name__}: {exc}")
             raise
-        # the email is a draft: if writing it fails the audit stays, and the page offers the template (21 §5.4)
-        email.create(conn, audit_id, llm_client(), p.get("requested_by"))
+        # The email is a draft and must not fail the job: a retry would run the audit again (a second audit).
+        # Anything unexpected with the model → the fixed template; if even that fails, the audit stays without one.
+        try:
+            email.create(conn, audit_id, llm_client(), p.get("requested_by"))
+        except Exception:
+            log.exception("rider email with the model failed for audit %s, using the template", audit_id)
+            try:
+                email.create(conn, audit_id, None, p.get("requested_by"))
+            except Exception:
+                log.exception("rider email template failed for audit %s", audit_id)

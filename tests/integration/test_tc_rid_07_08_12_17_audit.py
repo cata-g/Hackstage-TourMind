@@ -121,6 +121,20 @@ def test_tc_rid_14_without_a_model_the_template(db_url, api_url, world, monkeypa
     assert body.startswith("Bună ziua, Mihai P.,") and "până la 20.02.2027" in body
 
 
+def test_a_broken_model_client_does_not_fail_or_repeat_the_audit(db_url, api_url, world, monkeypatch):
+    """A crash while writing the email (not just an invalid answer) → the template; the job succeeds once."""
+    class Broken:
+        def complete_json(self, *a, **kw):
+            raise RuntimeError("boom")
+    before = len(httpx.get(f"{api_url}/api/concerts/{world['concerts']['ecou-brasov']}/rider-audits",
+                           headers=world["headers"]["tour_manager"]).json()["audits"])
+    result = _audit(db_url, api_url, world, monkeypatch, "ecou-brasov", Broken())
+    assert result["status"] == "done" and result["email"]["body"].startswith("Bună ziua")
+    after = httpx.get(f"{api_url}/api/concerts/{world['concerts']['ecou-brasov']}/rider-audits",
+                      headers=world["headers"]["tour_manager"]).json()["audits"]
+    assert len(after) == before + 1
+
+
 def test_patch_email_body_and_status(db_url, api_url, world, monkeypatch):
     email = _audit(db_url, api_url, world, monkeypatch, "ecou-iasi")["email"]
     url = f"{api_url}/api/rider-emails/{email['id']}"
