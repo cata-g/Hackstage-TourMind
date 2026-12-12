@@ -1,0 +1,263 @@
+/* Design tokens. Status colours: text on tint, every pair ≥ 4.5:1 (WCAG AA), and the label always says the
+   status in words, so colour is never the only signal (00 §11). */
+:root {
+  --color-bg: #f6f8fa;
+  --color-surface: #ffffff;
+  --color-text: #1f2328;
+  --color-muted: #59636e;
+  --color-border: #d1d9e0;
+  --color-accent: #0b5cad;
+  --color-accent-text: #ffffff;
+
+  --status-green-bg: #dafbe1;
+  --status-green-text: #0f5323;
+  --status-yellow-bg: #fff8c5;
+  --status-yellow-text: #6c4400;
+  --status-red-bg: #ffebe9;
+  --status-red-text: #a0111f;
+  --status-grey-bg: #eaeef2;
+  --status-grey-text: #393f46;
+
+  --demo-bg: #fbefff;
+  --demo-text: #6e2b99;
+
+  --radius: 8px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --tap: 44px; /* minimum touch target on the phone pages */
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- dashboard (laptop) */
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.app-nav a {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.app-nav a:hover {
+  background: var(--color-bg);
+}
+
+.app-nav a[aria-current="page"] {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.app-header__session {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+
+.tour-select select {
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.role-badge {
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.dashboard {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-6);
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-title h1 {
+  margin: 0 0 var(--space-4);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: block;
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--color-accent);
+}
+
+/* ---------------------------------------------------------------- shared components */
+
+.status-pill,
+.demo-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-pill--green { background: var(--status-green-bg); color: var(--status-green-text); }
+.status-pill--yellow { background: var(--status-yellow-bg); color: var(--status-yellow-text); }
+.status-pill--red { background: var(--status-red-bg); color: var(--status-red-text); }
+.status-pill--grey { background: var(--status-grey-bg); color: var(--status-grey-text); }
+
+.demo-badge {
+  background: var(--demo-bg);
+  color: var(--demo-text);
+}
+
+.state {
+  padding: var(--space-6);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.state h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.125rem;
+}
+
+.state--error {
+  border-style: solid;
+  border-color: var(--status-red-text);
+}
+
+.button {
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toasts {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 100;
+}
+
+.toast {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: var(--color-surface);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+}
+
+.toast--success { background: var(--status-green-text); }
+.toast--error { background: var(--status-red-text); }
+
+/* ---------------------------------------------------------------- public pages (phone first) */
+
+.public-header {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-weight: 700;
+}
+
+.public-main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.public .button {
+  width: 100%;
+}
