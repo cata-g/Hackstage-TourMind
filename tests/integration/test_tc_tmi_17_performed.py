@@ -7,6 +7,7 @@ import pytest
 
 from tests.support.api import api_url  # noqa: F401  (fixture)
 from tests.support.db import db_url, make_concert  # noqa: F401  (fixture)
+from tests.support.session import member_headers
 
 pytestmark = pytest.mark.integration
 
@@ -39,11 +40,13 @@ def concert(db_url):
         conn.execute("INSERT INTO media_windows (media_id, concert_id, t0, t1, concert_t0)"
                      " VALUES (%s, %s, 2, 4, 43.2)", (clip, concert))
         photo = _media(conn, concert, live1, "exif", 230.0, 230.0, type_="photo")  # captured at concert_t 230
-    return {"id": concert, "live1": live1, "live2": live2, "clip": clip, "photo": photo}
+        tour = conn.execute("SELECT tour_id FROM concerts WHERE id = %s", (concert,)).fetchone()[0]
+        tm = member_headers(conn, tour)  # the endpoint is tour-manager only
+    return {"id": concert, "live1": live1, "live2": live2, "clip": clip, "photo": photo, "tm": tm}
 
 
 def test_tc_tmi_17_manual_starts_move_placed_media(db_url, api_url, concert):
-    resp = httpx.put(f"{api_url}/api/concerts/{concert['id']}/performed", json={"songs": [
+    resp = httpx.put(f"{api_url}/api/concerts/{concert['id']}/performed", headers=concert["tm"], json={"songs": [
         {"position": 1, "song_id": concert["live1"], "start_t": 12.5},
         {"position": 2, "song_id": concert["live2"], "start_t": 228.0, "end_t": 430.0},
     ]})
@@ -71,8 +74,11 @@ def test_tc_tmi_17_manual_starts_move_placed_media(db_url, api_url, concert):
 
 def test_unknown_concert_or_song(api_url, concert):
     song = {"position": 1, "song_id": concert["live1"], "start_t": 0}
-    assert httpx.put(f"{api_url}/api/concerts/{uuid.uuid4()}/performed", json={"songs": [song]}).status_code == 404
+    tm = concert["tm"]
+    assert httpx.put(f"{api_url}/api/concerts/{uuid.uuid4()}/performed", headers=tm,
+                     json={"songs": [song]}).status_code == 404
     bad = song | {"song_id": str(uuid.uuid4())}
-    assert httpx.put(f"{api_url}/api/concerts/{concert['id']}/performed", json={"songs": [bad]}).status_code == 422
-    assert httpx.put(f"{api_url}/api/concerts/{concert['id']}/performed",
+    assert httpx.put(f"{api_url}/api/concerts/{concert['id']}/performed", headers=tm,
+                     json={"songs": [bad]}).status_code == 422
+    assert httpx.put(f"{api_url}/api/concerts/{concert['id']}/performed", headers=tm,
                      json={"songs": [song | {"end_t": 0}]}).status_code == 422

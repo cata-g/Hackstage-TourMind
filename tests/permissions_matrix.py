@@ -90,6 +90,16 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         body={"kind": "aftermovie"},
     ),
     MatrixRow(
+        action="memory_performed_write",
+        method="PUT",
+        route_template="/api/concerts/{concert_id}/performed",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/performed",
+        # the song id is made up, so the tour manager gets 422 (unknown song): the role check already passed
+        body={"songs": [{"position": 1, "song_id": "00000000-0000-4000-8000-000000000001", "start_t": 0}]},
+        ok_statuses=frozenset({200, 201, 202, 204, 422, 501}),
+    ),
+    MatrixRow(
         action="media_hide",
         method="PATCH",
         route_template="/api/media/{media_id}",

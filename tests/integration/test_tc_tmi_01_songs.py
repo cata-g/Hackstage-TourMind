@@ -13,6 +13,7 @@ from tourmind_common.storage import client_from_env
 from tests.support.api import api_url  # noqa: F401  (fixture)
 from tests.support.audio import SR, make_song
 from tests.support.db import db_url, make_concert  # noqa: F401  (fixture)
+from tests.support.session import member_headers
 from worker.handlers.songs import analyze_song
 from worker.memory.features import SyncFeatures
 
@@ -43,6 +44,12 @@ def _song(db_url, ref):
     return str(song), str(tour)
 
 
+def _tm(db_url, tour) -> dict:
+    """Session of a tour manager of that tour (the endpoint is tour-manager only)."""
+    with psycopg.connect(db_url, autocommit=True) as conn:
+        return member_headers(conn, tour)
+
+
 def _wav(seed=1) -> bytes:
     buf = io.BytesIO()
     sf.write(buf, make_song(seed=seed, duration_s=40.0), SR, format="WAV")
@@ -66,7 +73,7 @@ def _json(mc, key):
 
 def test_tc_tmi_01_manual_sections(db_url, api_url, env, tmp_path):
     song, tour = _song(db_url, "live-1")
-    resp = httpx.post(f"{api_url}/api/songs/{song}/reference", timeout=30,
+    resp = httpx.post(f"{api_url}/api/songs/{song}/reference", timeout=30, headers=_tm(db_url, tour),
                       files={"file": ("live-1.wav", _wav(), "audio/wav"),
                              "sections": ("live-1.sections.json", json.dumps(SECTIONS), "application/json")})
     assert resp.status_code == 202, resp.text
@@ -88,7 +95,7 @@ def test_tc_tmi_01_manual_sections(db_url, api_url, env, tmp_path):
 
 def test_tc_tmi_02_no_allin1_no_manual_sections(db_url, api_url, env):
     song, tour = _song(db_url, "live-2")
-    resp = httpx.post(f"{api_url}/api/songs/{song}/reference", timeout=30,
+    resp = httpx.post(f"{api_url}/api/songs/{song}/reference", timeout=30, headers=_tm(db_url, tour),
                       files={"file": ("live-2.wav", _wav(seed=2), "audio/wav")})
     assert resp.status_code == 202, resp.text
     assert _run_job(db_url, resp.json()["job_id"]) == ("done", None)
@@ -99,8 +106,9 @@ def test_tc_tmi_02_no_allin1_no_manual_sections(db_url, api_url, env):
 
 
 def test_non_wav_and_unknown_song(db_url, api_url, env):
-    song, _ = _song(db_url, "x")
-    assert httpx.post(f"{api_url}/api/songs/{song}/reference",
+    song, tour = _song(db_url, "x")
+    tm = _tm(db_url, tour)
+    assert httpx.post(f"{api_url}/api/songs/{song}/reference", headers=tm,
                       files={"file": ("x.wav", b"%PDF-1.7 not audio", "audio/wav")}).status_code == 415
-    assert httpx.post(f"{api_url}/api/songs/00000000-0000-0000-0000-000000000000/reference",
+    assert httpx.post(f"{api_url}/api/songs/00000000-0000-0000-0000-000000000000/reference", headers=tm,
                       files={"file": ("x.wav", _wav(), "audio/wav")}).status_code == 404
