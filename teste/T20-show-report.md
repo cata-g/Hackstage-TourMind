@@ -36,7 +36,7 @@ Concertul `ecou-demo`, după procesarea footage-ului și `status = 'done'`.
 
 | ID | Acoperă | Tip | Prio | Scenariu | Rezultat așteptat |
 |---|---|---|---|---|---|
-| TC-SR-15 | SR-09 | U | P0 | `FakeLLM` întoarce un rezumat cu un număr care nu e în JSON (de exemplu „0,71” pentru Ecou), de două ori | se respinge, se reîncearcă o dată cu lista numerelor greșite, apoi se folosește șablonul; rezumatul final are doar numere din JSON |
+| TC-SR-15 | SR-09 | U | P0 | `FakeLLM` întoarce un rezumat cu un număr care nu e în JSON (de exemplu „0,67” pentru Ecou; atenție, „0,71” există în JSON: e media piesei „Doi”), de două ori | se respinge, se reîncearcă o dată cu lista numerelor greșite, apoi se folosește șablonul; rezumatul final are doar numere din JSON |
 | TC-SR-16 | SR-09 | U | P0 | `FakeLLM` indisponibil | rezumatul din șablon, fără așteptare |
 | TC-SR-17 | SR-09 | L | P0 | Modelul real, de 5 ori, pe JSON-ul de la Cluj | toate rezumatele finale au cel mult 120 de cuvinte, sunt în română și au doar numere din JSON; în cel puțin 4 din 5 rulări nu e nevoie de șablon; fiecare are cel mult o recomandare |
 
