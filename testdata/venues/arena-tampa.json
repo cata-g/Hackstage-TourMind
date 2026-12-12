@@ -1,0 +1,109 @@
+{
+  "name": "Arena Tâmpa",
+  "city": "Brașov",
+  "lat": 45.65,
+  "lon": 25.61,
+  "capacity_total": 1000,
+  "stage": {
+    "width_m": 14,
+    "depth_m": 8
+  },
+  "power_32a_circuits": 4,
+  "language": "ro",
+  "rent_price_ron": 20000,
+  "prep_hours": 6,
+  "equipment": [
+    {
+      "category": "monitor",
+      "item": "wedge",
+      "qty": 6
+    },
+    {
+      "category": "monitor",
+      "item": "sidefill",
+      "qty": 2
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM58",
+      "qty": 8
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM57",
+      "qty": 8
+    },
+    {
+      "category": "mic",
+      "item": "Shure Beta 91A",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure Beta 58A",
+      "qty": 2
+    },
+    {
+      "category": "di",
+      "item": "DI activ",
+      "qty": 8
+    },
+    {
+      "category": "riser",
+      "item": "praticabil",
+      "qty": 1,
+      "spec": {
+        "w_m": 3,
+        "d_m": 2
+      }
+    }
+  ],
+  "zones": [
+    {
+      "code": "A",
+      "name": "Standing",
+      "type": "standing",
+      "capacity": 700,
+      "geometry": {
+        "kind": "rect",
+        "x": 100,
+        "y": 0,
+        "w": 500,
+        "h": 320
+      }
+    },
+    {
+      "code": "B",
+      "name": "Tribuna stânga",
+      "type": "seated",
+      "capacity": 150,
+      "geometry": {
+        "kind": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 90,
+        "h": 320
+      }
+    },
+    {
+      "code": "C",
+      "name": "Tribuna dreapta",
+      "type": "seated",
+      "capacity": 150,
+      "geometry": {
+        "kind": "rect",
+        "x": 610,
+        "y": 0,
+        "w": 90,
+        "h": 320
+      }
+    }
+  ],
+  "rules_text": "Merch în foaier și pe terasa exterioară, cu acordul administrației. Afișele pe fațadă sunt interzise. În backstage intră cel mult 25 de persoane.",
+  "contact": {
+    "name": "Sorin T.",
+    "email": "productie.tampa@exemplu.ro",
+    "phone": "+40 7xx xxx xxx"
+  },
+  "data_label": "demonstrativ"
+}
