@@ -122,7 +122,7 @@ Cheile conțin doar ID-uri, niciodată nume de oameni. Legătura cu persoana exi
 |---|---|---|
 | `raw` | `concerts/{concert_id}/media/{media_id}{.ext}` | originalele încărcate |
 | `derived` | `concerts/{concert_id}/media/{media_id}/proxy.mp4`, `audio.wav`, `thumbs/{n}.jpg`, `embeddings.npz` | derivatele de procesare |
-| `reference` | `tours/{tour_id}/songs/{song_id}.wav`, `{song_id}.analysis.json` | piesele de referință și analiza lor |
+| `reference` | `tours/{tour_id}/songs/{song_id}.wav`, `{song_id}.analysis.json`, `{song_id}.sections.json` (secțiuni manuale, opțional), `{song_id}.sync.npz` (trăsăturile pentru sincronizare) | piesele de referință și analiza lor |
 | `documents` | `tours/{tour_id}/docs/{document_id}.{ext}` | ridere, fișe, regulamente, contracte |
 | `renders` | `concerts/{concert_id}/renders/{render_id}.{mp4 \| jpg}`, `concerts/{concert_id}/cuts/{edl_id}/{n}.mp4` | rezultatele și bucățile intermediare (șterse după randare) |
 | `assets` | `tours/{tour_id}/assets/…`, `venues/{venue_id}/layout.svg` | overlay, LUT, intro, outro, șablon de poster, planul sălii |

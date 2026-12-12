@@ -1,2 +1,6 @@
-# Heavy analysis deps (librosa, allin1, torch, Demucs, open_clip) are added by the issues that need them (#18, #22, #52),
-# so the base image and CI stay fast.
+# psycopg and minio come with packages/tourmind_common.
+# audio analysis and sync (10 §5, §8.1); allin1 (torch + NATTEN) is optional: manual sections are the fallback (10 §18)
+numpy==2.4.2
+scipy==1.17.1
+librosa==0.11.0
+soundfile==0.13.1
