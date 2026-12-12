@@ -1,0 +1,88 @@
+{
+  "name": "Clubul Bega",
+  "city": "Timișoara",
+  "lat": 45.75,
+  "lon": 21.23,
+  "capacity_total": 800,
+  "stage": {
+    "width_m": 9,
+    "depth_m": 5
+  },
+  "power_32a_circuits": null,
+  "language": "ro",
+  "rent_price_ron": 12000,
+  "prep_hours": 4,
+  "equipment": [
+    {
+      "category": "monitor",
+      "item": "wedge",
+      "qty": 5
+    },
+    {
+      "category": "monitor",
+      "item": "sidefill",
+      "qty": 2
+    },
+    {
+      "category": "monitor",
+      "item": "drum fill",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM58",
+      "qty": 6
+    },
+    {
+      "category": "mic",
+      "item": "Shure SM57",
+      "qty": 6
+    },
+    {
+      "category": "mic",
+      "item": "Shure Beta 91A",
+      "qty": 1
+    },
+    {
+      "category": "mic",
+      "item": "Shure KSM9",
+      "qty": 1
+    },
+    {
+      "category": "di",
+      "item": "DI activ",
+      "qty": 6
+    },
+    {
+      "category": "riser",
+      "item": "praticabil",
+      "qty": 1,
+      "spec": {
+        "w_m": 2,
+        "d_m": 1.5
+      }
+    }
+  ],
+  "zones": [
+    {
+      "code": "A",
+      "name": "Standing",
+      "type": "standing",
+      "capacity": 800,
+      "geometry": {
+        "kind": "rect",
+        "x": 0,
+        "y": 0,
+        "w": 500,
+        "h": 350
+      }
+    }
+  ],
+  "rules_text": "Merch doar lângă garderobă. Descărcarea se termină până la 01:30; clubul se închide la 02:00.",
+  "contact": {
+    "name": "Cristina D.",
+    "email": "club.bega@exemplu.ro",
+    "phone": "+40 7xx xxx xxx"
+  },
+  "data_label": "demonstrativ"
+}
