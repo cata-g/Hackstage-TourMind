@@ -56,6 +56,7 @@ def test_tc_sr_01_post_report_runs_job_and_get_matches_schema(db_url, api_url, w
         assert client.post(f"/api/concerts/{iasi}/report").status_code == 409
 
         monkeypatch.setenv("DATABASE_URL", db_url)
+        monkeypatch.setattr("worker.handlers.reports.llm_client", lambda: None)  # never the real model here
         monkeypatch.setenv("MINIO_ENDPOINT", "http://127.0.0.1:9")  # no MinIO needed: no song has an analysis_key
         with psycopg.connect(db_url, autocommit=True) as conn:
             assert jobs.run_once(conn, {"report_generate": report_generate})

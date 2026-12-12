@@ -1,15 +1,9 @@
 """TC-SR-19 · SR-07 (all songs insufficient) and the pure parts of the report (20 §4, §6): ranking, peaks on the
 D04 curve, and the fixed summary using only numbers from the JSON."""
-import json
-from pathlib import Path
-
 from llm import check_numbers
 from reports import aggregate as agg
 from reports.template import NOT_ENOUGH, NO_MATERIAL, template_summary
-from tests.support.radar_data import SONGS
-from tests.support.report_data import CLUJ, cluj_timeline
-
-EXAMPLE = Path(__file__).resolve().parents[2] / "contracts/json/examples/show_report.valid.json"
+from tests.support.report_data import CLUJ, cluj_report, cluj_timeline
 
 
 def _song(position, mean, insufficient=False, title=None):
@@ -56,10 +50,7 @@ def test_report_peaks_and_coverage_on_the_d04_curve():
 
 
 def test_report_template_uses_only_numbers_from_the_json():
-    example = json.loads(EXAMPLE.read_text(encoding="utf-8"))  # the Cluj report of 20 §5, with all 14 songs
-    titles = {ref: title for ref, title, _tempo in SONGS}
-    example["songs"] = agg.song_rows([agg.Song(ref, pos, titles[ref], start, end, mean, peak, tp, clips, users, False)
-                                      for pos, (ref, start, end, mean, peak, tp, users, clips) in enumerate(CLUJ, 1)])
+    example = cluj_report()  # the Cluj report of 20 §5, with all 14 songs
     text = template_summary(example)
     assert check_numbers(text, example) == []
     assert "Hala Someș, Cluj-Napoca: 1.200 de bilete vândute din 1.200 de locuri." in text
