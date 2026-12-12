@@ -1,7 +1,14 @@
-import { FeaturePage } from "@/components/FeaturePage";
+import { RadarScreen } from "./RadarScreen";
 
 export const metadata = { title: "Tour Radar · TourMind" };
 
 export default function Page() {
-  return <FeaturePage title="Tour Radar" issue="#46" description="Harta turneului, ritmul vânzărilor, pragul de break-even și propunerile." />;
+  return (
+    <>
+      <div className="page-title">
+        <h1>Tour Radar</h1>
+      </div>
+      <RadarScreen />
+    </>
+  );
 }

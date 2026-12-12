@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field
 from tourmind_common.jobs import aenqueue
 
+from .. import storage
 from ..radar import calc, sales_csv, service
 from ..radar.access import Conn, CurrentUser, concert_access, tour_access
 
@@ -16,6 +17,11 @@ TOUR_MANAGER = frozenset({"tour_manager"})
 
 def _today(request: Request):
     return request.app.state.settings.today()
+
+
+def _presign(request: Request):
+    settings = request.app.state.settings
+    return lambda key: storage.presign_get("renders", key, settings=settings)
 
 
 def _view(access, data: dict) -> dict:
@@ -55,7 +61,7 @@ async def get_tour_radar(tour_id: UUID, request: Request, conn=Conn, user_id: UU
 async def get_concert_radar(concert_id: UUID, request: Request, conn=Conn, user_id: UUID = CurrentUser) -> dict:
     """The city panel: sales by day and zone, current proposals; costs and break-even for the tour manager."""
     access = await concert_access(conn, concert_id, user_id)
-    return _view(access, await service.concert_radar(conn, concert_id, _today(request)))
+    return _view(access, await service.concert_radar(conn, concert_id, _today(request), _presign(request)))
 
 
 class CostsPatch(BaseModel):
@@ -87,7 +93,7 @@ async def patch_concert_costs(concert_id: UUID, body: CostsPatch, request: Reque
         sets.append("cost_source = %s")
         params.append(None if body.cost_total_ron is None else "manual")
     await conn.execute(f"UPDATE concerts SET {', '.join(sets)} WHERE id = %s", (*params, concert_id))
-    return await service.concert_radar(conn, concert_id, _today(request))
+    return await service.concert_radar(conn, concert_id, _today(request), _presign(request))
 
 
 @router.post("/concerts/{concert_id}/proposals", status_code=202)

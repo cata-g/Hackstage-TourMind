@@ -16,6 +16,8 @@ export const ME = {
 };
 
 export async function mockMe(page: Page, status = 200, body: unknown = ME) {
+  // anything else under /api answers 503 here, so the smoke specs never reach for a backend
+  await page.route("**/api/**", (route) => route.fulfill({ status: 503, body: "" }));
   await page.route("**/api/me", (route) =>
     route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) }),
   );

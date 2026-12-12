@@ -117,7 +117,23 @@ async def tour_radar(conn, tour_id, today: date) -> dict:
     }
 
 
-async def concert_radar(conn, concert_id, today: date) -> dict | None:
+async def _planned_setlist(conn, concert_id) -> list[dict]:
+    """Planned setlist with each song's score: mean of `reactions.mean` over the tour's played concerts before
+    this one, weighted with `n_users`, without `insufficient` (23 §8); None = "fără date"."""
+    cur = conn.cursor(row_factory=dict_row)
+    await cur.execute(
+        """SELECT sl.position, s.ref, s.title, s.tempo, sl.is_encore,
+                  sum(r.mean * r.n_users) / nullif(sum(r.n_users), 0) AS score, count(r.concert_id) AS n_concerts
+           FROM setlist sl JOIN songs s ON s.id = sl.song_id JOIN concerts c ON c.id = sl.concert_id
+           LEFT JOIN (reactions r JOIN concerts pc ON pc.id = r.concert_id)
+                  ON r.song_id = s.id AND NOT r.insufficient AND r.mean IS NOT NULL AND r.n_users > 0
+                 AND pc.status = 'done' AND pc.date < c.date AND pc.tour_id = c.tour_id
+           WHERE sl.concert_id = %s
+           GROUP BY sl.position, s.ref, s.title, s.tempo, sl.is_encore ORDER BY sl.position""", (concert_id,))
+    return [{**r, "score": None if r["score"] is None else round(float(r["score"]), 4)} for r in await cur.fetchall()]
+
+
+async def concert_radar(conn, concert_id, today: date, presign=None) -> dict | None:
     rows = await _concerts(conn, "c.id = %s", (concert_id,))
     if not rows:
         return None
@@ -161,7 +177,14 @@ async def concert_radar(conn, concert_id, today: date) -> dict | None:
            ORDER BY kind, created_at DESC""", (concert_id,))
     proposals = [{**p, "id": str(p["id"]), "ref_id": str(p["ref_id"]) if p["ref_id"] else None,
                   "decided_at": p["decided_at"].isoformat() if p["decided_at"] else None,
-                  "created_at": p["created_at"].isoformat()} for p in await cur.fetchall()]
+                  "created_at": p["created_at"].isoformat(), "teaser": None} for p in await cur.fetchall()]
+    for p in proposals:
+        if p["kind"] == "post" and p["ref_id"]:
+            c2 = await conn.execute("SELECT status, storage_key FROM renders WHERE id = %s", (p["ref_id"],))
+            render = await c2.fetchone()
+            if render:
+                p["teaser"] = {"id": p["ref_id"], "status": render[0],
+                               "url": presign(render[1]) if presign and render[1] else None}
 
     return {
         "today": today.isoformat(),
@@ -172,4 +195,5 @@ async def concert_radar(conn, concert_id, today: date) -> dict | None:
         "sales_curve": [{"days_before": d, "expected_share": float(s)} for d, s in curve],
         "curve_label": calc.CURVE_LABEL,
         "proposals": proposals,
+        "setlist": await _planned_setlist(conn, concert_id),
     }
