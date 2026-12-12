@@ -25,13 +25,17 @@ def media_raw_key(concert_id, media_id, ext: str) -> str:
 
 
 def media_derived_key(concert_id, media_id, name: str) -> str:
-    if name not in ("proxy.mp4", "audio.wav", "embeddings.npz"):
+    if name not in ("proxy.mp4", "photo.jpg", "audio.wav", "embeddings.npz"):
         raise ValueError(f"unknown derived file: {name!r}")
     return f"concerts/{_id(concert_id)}/media/{_id(media_id)}/{name}"
 
 
+def media_thumbs_prefix(concert_id, media_id) -> str:
+    return f"concerts/{_id(concert_id)}/media/{_id(media_id)}/thumbs/"
+
+
 def media_thumb_key(concert_id, media_id, n: int) -> str:
-    return f"concerts/{_id(concert_id)}/media/{_id(media_id)}/thumbs/{int(n)}.jpg"
+    return f"{media_thumbs_prefix(concert_id, media_id)}{int(n)}.jpg"
 
 
 def song_reference_key(tour_id, song_id) -> str:

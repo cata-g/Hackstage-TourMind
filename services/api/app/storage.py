@@ -5,8 +5,9 @@ from urllib.parse import urlparse
 
 from minio import Minio
 from tourmind_common.keys import (  # noqa: F401  (re-exported: app.storage.<key>)
-    BUCKETS, cut_key, document_key, media_derived_key, media_raw_key, media_thumb_key, render_key,
-    song_analysis_key, song_reference_key, song_sections_key, song_sync_key, tour_asset_key, venue_layout_key)
+    BUCKETS, cut_key, document_key, media_derived_key, media_raw_key, media_thumb_key, media_thumbs_prefix,
+    render_key, song_analysis_key, song_reference_key, song_sections_key, song_sync_key, tour_asset_key,
+    venue_layout_key)
 
 from .config import Settings, get_settings
 
