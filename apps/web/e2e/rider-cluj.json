@@ -1,0 +1,592 @@
+{
+ "_source": "testdata/scripts/gen_e2e_rider_audit.py (rider.audit + rider.stage_plot + rider.email.template)",
+ "status": "done",
+ "error": null,
+ "counts": {
+  "green": 20,
+  "yellow": 2,
+  "red": 2
+ },
+ "stage_plot": {
+  "stage": {
+   "width_m": 12.0,
+   "depth_m": 7.0
+  },
+  "elements": [
+   {
+    "id": "drums",
+    "kind": "drums",
+    "label": "Tobe (praticabil 2×2 m)",
+    "x_m": 6.0,
+    "y_m": 5.2,
+    "status": "green",
+    "check_ids": [
+     "6214af66-aa54-5918-997f-c04996be4830",
+     "6286ae57-db7d-5baf-a8f8-8d575d2b384b",
+     "1304346c-bc55-5946-8148-4361d7e8adc3",
+     "fd757acf-1ae8-50fa-b722-b76f2fca370c",
+     "b7f7aaeb-cfd1-581a-b1c9-482d7a9431ec",
+     "6210fd37-9e3f-55cc-af98-41365a264a53",
+     "959610b1-fcf0-5cf3-a4fd-7034558720af"
+    ]
+   },
+   {
+    "id": "keys",
+    "kind": "keys",
+    "label": "Clape",
+    "x_m": 2.4,
+    "y_m": 4.9,
+    "status": "yellow",
+    "check_ids": [
+     "c6e7031a-7002-5254-935c-6759563b510a",
+     "e868550a-6fd8-5094-9d91-5e763fa72133",
+     "41823719-8ff1-5213-98c0-261b005d2f24",
+     "52ef3d94-9ec0-560b-ad5b-d36bce9653a8"
+    ]
+   },
+   {
+    "id": "playback",
+    "kind": "di",
+    "label": "Playback",
+    "x_m": 4.1,
+    "y_m": 5.9,
+    "status": "yellow",
+    "check_ids": [
+     "c6e7031a-7002-5254-935c-6759563b510a",
+     "f0da6f57-4ebd-5af0-866b-1bff6f6157ef"
+    ]
+   },
+   {
+    "id": "bass",
+    "kind": "bass",
+    "label": "Bas",
+    "x_m": 2.6,
+    "y_m": 2.9,
+    "status": "yellow",
+    "check_ids": [
+     "c6e7031a-7002-5254-935c-6759563b510a",
+     "692afdd7-52d3-533e-aae4-0f9df6b2ea0f",
+     "515391cf-a806-55a7-9d4f-d8ef33eb6792"
+    ]
+   },
+   {
+    "id": "vox",
+    "kind": "vocal",
+    "label": "Voce",
+    "x_m": 6.0,
+    "y_m": 1.1,
+    "status": "yellow",
+    "check_ids": [
+     "39b5605d-497e-5afd-aa76-787ff55fea75"
+    ]
+   },
+   {
+    "id": "bv",
+    "kind": "vocal",
+    "label": "Backing vocals",
+    "x_m": 4.1,
+    "y_m": 1.4,
+    "status": "green",
+    "check_ids": [
+     "79fcde3e-8d74-5c25-824a-bc8b474fd415"
+    ]
+   },
+   {
+    "id": "guitar",
+    "kind": "guitar",
+    "label": "Chitară",
+    "x_m": 9.4,
+    "y_m": 2.9,
+    "status": "green",
+    "check_ids": [
+     "6286ae57-db7d-5baf-a8f8-8d575d2b384b",
+     "b1e4c632-9846-573a-ab7f-571351aba97a",
+     "a71c4816-95e5-5a49-b87c-0483cc0adfee"
+    ]
+   },
+   {
+    "id": "mon1",
+    "kind": "monitor",
+    "label": "Monitor 1",
+    "x_m": 6.0,
+    "y_m": 0.3,
+    "status": "green",
+    "check_ids": [
+     "5ba11edc-ff23-5751-a7a4-693a5bc5ca8f"
+    ]
+   },
+   {
+    "id": "mon2",
+    "kind": "monitor",
+    "label": "Monitor 2",
+    "x_m": 9.4,
+    "y_m": 2.0,
+    "status": "green",
+    "check_ids": [
+     "5ba11edc-ff23-5751-a7a4-693a5bc5ca8f"
+    ]
+   },
+   {
+    "id": "mon3",
+    "kind": "monitor",
+    "label": "Monitor 3",
+    "x_m": 2.6,
+    "y_m": 2.0,
+    "status": "green",
+    "check_ids": [
+     "5ba11edc-ff23-5751-a7a4-693a5bc5ca8f"
+    ]
+   },
+   {
+    "id": "mon4",
+    "kind": "monitor",
+    "label": "Monitor 4",
+    "x_m": 2.4,
+    "y_m": 3.9,
+    "status": "green",
+    "check_ids": [
+     "5ba11edc-ff23-5751-a7a4-693a5bc5ca8f"
+    ]
+   },
+   {
+    "id": "mon5",
+    "kind": "monitor",
+    "label": "Monitor 5",
+    "x_m": 6.0,
+    "y_m": 3.9,
+    "status": "red",
+    "check_ids": [
+     "5ba11edc-ff23-5751-a7a4-693a5bc5ca8f"
+    ]
+   },
+   {
+    "id": "sidefill-l",
+    "kind": "monitor",
+    "label": "Sidefill stânga",
+    "x_m": 0.4,
+    "y_m": 3.1,
+    "status": "green",
+    "check_ids": [
+     "c356d66b-15b8-5b98-b076-d1034a3537f5"
+    ]
+   },
+   {
+    "id": "sidefill-r",
+    "kind": "monitor",
+    "label": "Sidefill dreapta",
+    "x_m": 11.6,
+    "y_m": 3.1,
+    "status": "green",
+    "check_ids": [
+     "c356d66b-15b8-5b98-b076-d1034a3537f5"
+    ]
+   },
+   {
+    "id": "drumfill",
+    "kind": "monitor",
+    "label": "Drum fill",
+    "x_m": 7.9,
+    "y_m": 5.6,
+    "status": "green",
+    "check_ids": [
+     "c4d73550-539e-5eb7-b362-db90a3f7ad25"
+    ]
+   },
+   {
+    "id": "power-sl",
+    "kind": "power",
+    "label": "32 A · stânga scenei",
+    "x_m": 0.6,
+    "y_m": 6.4,
+    "status": "red",
+    "check_ids": [
+     "b9c6b9e1-7b9c-5da5-801f-2e03a01c9f37"
+    ]
+   },
+   {
+    "id": "stage",
+    "kind": "other",
+    "label": "Scena",
+    "x_m": 0.0,
+    "y_m": 0.0,
+    "status": "green",
+    "check_ids": [
+     "99c1c406-d2d0-5de7-81a0-1c1813ce9af7"
+    ]
+   }
+  ]
+ },
+ "created_at": "2027-02-10T10:00:00+02:00",
+ "venue": {
+  "name": "Hala Someș",
+  "city": "Cluj-Napoca"
+ },
+ "checks": [
+  {
+   "id": "5ba11edc-ff23-5751-a7a4-693a5bc5ca8f",
+   "rider_item_id": "2cda2b50-c72a-53bf-95f6-0026f8844ebe",
+   "label": "Wedge",
+   "status": "red",
+   "venue_value": "4",
+   "reason": "sala are 4, rider-ul cere 5",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "monitor",
+   "item_normalized": "wedge",
+   "qty": 5,
+   "source_page": 4,
+   "brought_by_band": false
+  },
+  {
+   "id": "b9c6b9e1-7b9c-5da5-801f-2e03a01c9f37",
+   "rider_item_id": "ba67ce8a-0573-5a71-b152-9191ec8086e4",
+   "label": "32A CEE",
+   "status": "red",
+   "venue_value": "2",
+   "reason": "sala are 2 circuite de 32 A, rider-ul cere 3 (stage left)",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "power",
+   "item_normalized": "32acee",
+   "qty": 3,
+   "source_page": 5,
+   "brought_by_band": false
+  },
+  {
+   "id": "c6e7031a-7002-5254-935c-6759563b510a",
+   "rider_item_id": "1e7c0e8b-fc89-5be3-bd5a-1029a0c4c833",
+   "label": "Active DI",
+   "status": "yellow",
+   "venue_value": "4",
+   "reason": "sala are 4 din 6: lipsesc 2, se pot aduce de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "di",
+   "item_normalized": "diactiv",
+   "qty": 6,
+   "source_page": 3,
+   "brought_by_band": false
+  },
+  {
+   "id": "39b5605d-497e-5afd-aa76-787ff55fea75",
+   "rider_item_id": "d2b136cf-454e-5c18-be15-0549ea0ac18f",
+   "label": "Shure KSM9",
+   "status": "yellow",
+   "venue_value": "Shure Beta 58A × 2",
+   "reason": "echivalent, de confirmat: sala are Shure Beta 58A (2)",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "mic",
+   "item_normalized": "shureksm9",
+   "qty": 1,
+   "source_page": 3,
+   "brought_by_band": false
+  },
+  {
+   "id": "6214af66-aa54-5918-997f-c04996be4830",
+   "rider_item_id": "106632fd-7621-577f-b4c4-80b1154077c6",
+   "label": "Shure Beta 91A",
+   "status": "green",
+   "venue_value": "1",
+   "reason": "sala are 1, rider-ul cere 1",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "mic",
+   "item_normalized": "shurebeta91a",
+   "qty": 1,
+   "source_page": 3,
+   "brought_by_band": false
+  },
+  {
+   "id": "6286ae57-db7d-5baf-a8f8-8d575d2b384b",
+   "rider_item_id": "bae3bc9d-362a-51cc-b0ef-41e17f3f702d",
+   "label": "Shure SM57",
+   "status": "green",
+   "venue_value": "6",
+   "reason": "sala are 6, rider-ul cere 4",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "mic",
+   "item_normalized": "shuresm57",
+   "qty": 4,
+   "source_page": 3,
+   "brought_by_band": false
+  },
+  {
+   "id": "1304346c-bc55-5946-8148-4361d7e8adc3",
+   "rider_item_id": "8aff1c9b-fa1e-5d5a-b47d-1685b1461207",
+   "label": "Shure SM81",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "mic",
+   "item_normalized": "shuresm81",
+   "qty": 3,
+   "source_page": 3,
+   "brought_by_band": true
+  },
+  {
+   "id": "79fcde3e-8d74-5c25-824a-bc8b474fd415",
+   "rider_item_id": "74ce11b4-3ddd-582c-96e9-e6de4dd17ef5",
+   "label": "Shure SM58",
+   "status": "green",
+   "venue_value": "6",
+   "reason": "sala are 6, rider-ul cere 2",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "mic",
+   "item_normalized": "shuresm58",
+   "qty": 2,
+   "source_page": 3,
+   "brought_by_band": false
+  },
+  {
+   "id": "c356d66b-15b8-5b98-b076-d1034a3537f5",
+   "rider_item_id": "0adc6add-dd7c-53ba-8090-f1ec9e2d5b6e",
+   "label": "Sidefill",
+   "status": "green",
+   "venue_value": "2",
+   "reason": "sala are 2, rider-ul cere 2",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "monitor",
+   "item_normalized": "sidefill",
+   "qty": 2,
+   "source_page": 4,
+   "brought_by_band": false
+  },
+  {
+   "id": "c4d73550-539e-5eb7-b362-db90a3f7ad25",
+   "rider_item_id": "0896d6e0-7a08-556d-9ab3-4f5114d6bd18",
+   "label": "Drum fill",
+   "status": "green",
+   "venue_value": "1",
+   "reason": "sala are 1, rider-ul cere 1",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "monitor",
+   "item_normalized": "drumfill",
+   "qty": 1,
+   "source_page": 4,
+   "brought_by_band": false
+  },
+  {
+   "id": "3d1f879a-e6ba-58aa-b674-8ecccf5ab716",
+   "rider_item_id": "bfa15f5f-1795-58eb-9d87-b2c0880a7b60",
+   "label": "In-ear system",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "iem",
+   "item_normalized": "iem",
+   "qty": 1,
+   "source_page": 4,
+   "brought_by_band": true
+  },
+  {
+   "id": "99c1c406-d2d0-5de7-81a0-1c1813ce9af7",
+   "rider_item_id": "0e828d2a-ff99-59f8-93e8-3ae2d881e2a4",
+   "label": "Stage",
+   "status": "green",
+   "venue_value": "12 × 7 m",
+   "reason": "scena are 12 × 7 m (minimum 10 × 6 m)",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "stage",
+   "item_normalized": "scena",
+   "qty": 1,
+   "source_page": 5,
+   "brought_by_band": false
+  },
+  {
+   "id": "fd757acf-1ae8-50fa-b722-b76f2fca370c",
+   "rider_item_id": "6001e829-c059-5bcd-a062-77280543f0a3",
+   "label": "Drum riser",
+   "status": "green",
+   "venue_value": "2 × 2 m",
+   "reason": "sala are un praticabil de 2 × 2 m (minimum 2 × 2 m)",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "riser",
+   "item_normalized": "praticabil",
+   "qty": 1,
+   "source_page": 5,
+   "brought_by_band": false
+  },
+  {
+   "id": "b7f7aaeb-cfd1-581a-b1c9-482d7a9431ec",
+   "rider_item_id": "613dc195-1ad5-5789-a40c-9aa0ef52efb1",
+   "label": "Drum kit Yamaha Recording Custom (22″ kick, 12″ and 16″ toms, 14″ snare)",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "drumkityamaharecordingcustom(22′′kick,12′′and16′′toms,14′′snare)",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "6210fd37-9e3f-55cc-af98-41365a264a53",
+   "rider_item_id": "2b1c4c71-a76b-545b-acb1-44e95b7defbb",
+   "label": "Cymbals and drum hardware",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "cymbalsanddrumhardware",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "959610b1-fcf0-5cf3-a4fd-7034558720af",
+   "rider_item_id": "daa2f474-f10a-52e3-bc00-4990a2625320",
+   "label": "Drum throne",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "drumthrone",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "b1e4c632-9846-573a-ab7f-571351aba97a",
+   "rider_item_id": "24469c79-38df-5472-817c-571aa86c8347",
+   "label": "Guitar amplifier Fender Twin Reverb",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "guitaramplifierfendertwinreverb",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "a71c4816-95e5-5a49-b87c-0483cc0adfee",
+   "rider_item_id": "c487df3f-129d-5852-87f2-d690809fb9ab",
+   "label": "Guitar pedalboard",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "guitarpedalboard",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "692afdd7-52d3-533e-aae4-0f9df6b2ea0f",
+   "rider_item_id": "ecf492a3-7408-540f-a972-4423e077cdd8",
+   "label": "Bass amplifier Ampeg SVT-CL",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "bassamplifierampegsvtcl",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "515391cf-a806-55a7-9d4f-d8ef33eb6792",
+   "rider_item_id": "69dafd93-6d22-5ead-9cbd-4c64d1ccd7bd",
+   "label": "Bass cabinet Ampeg SVT-810E",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "basscabinetampegsvt810e",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "e868550a-6fd8-5094-9d91-5e763fa72133",
+   "rider_item_id": "7fd4379d-d1c1-5a4e-a7ba-596e3a3e7ad7",
+   "label": "Keyboard Nord Stage 3",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "keyboardnordstage3",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "41823719-8ff1-5213-98c0-261b005d2f24",
+   "rider_item_id": "d2e34810-b0ad-5dca-8a0d-79d9a7afa878",
+   "label": "Synthesizer Moog Sub 37",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "synthesizermoogsub37",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "52ef3d94-9ec0-560b-ad5b-d36bce9653a8",
+   "rider_item_id": "96a8f923-971b-5468-bbee-2456b8c14027",
+   "label": "Keyboard stand K&M",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "keyboardstandk&m",
+   "qty": 2,
+   "source_page": 6,
+   "brought_by_band": true
+  },
+  {
+   "id": "f0da6f57-4ebd-5af0-866b-1bff6f6157ef",
+   "rider_item_id": "b34aa4f4-4cee-5e24-97ef-eb7b3689fd8f",
+   "label": "Playback laptop with RME audio interface",
+   "status": "green",
+   "venue_value": null,
+   "reason": "adus de trupă",
+   "resolved_at": null,
+   "resolved_note": null,
+   "category": "backline",
+   "item_normalized": "playbacklaptopwithrmeaudiointerface",
+   "qty": 1,
+   "source_page": 6,
+   "brought_by_band": true
+  }
+ ],
+ "email": {
+  "to_email": "productie@exemplu.ro",
+  "subject": "Artist X · Cluj-Napoca, 27.02.2027: confirmări tehnice",
+  "body": "Bună ziua, Mihai P.,\n\nVă scriu în legătură cu concertul Artist X din 27.02.2027, de la Hala Someș. Am comparat rider-ul tehnic al trupei cu fișa sălii și avem nevoie de câteva confirmări.\n\nCe ne lipsește:\n- 5 × Wedge: sala are 4, rider-ul cere 5\n- 3 × 32A CEE: sala are 2 circuite de 32 A, rider-ul cere 3 (stage left)\n\nCe trebuie confirmat:\n- 6 × Active DI: sala are 4 din 6: lipsesc 2, se pot aduce de trupă\n- 1 × Shure KSM9: echivalent, de confirmat: sala are Shure Beta 58A (2)\n\nCe aduce trupa: Shure SM81, In-ear system, Drum kit Yamaha Recording Custom (22″ kick, 12″ and 16″ toms, 14″ snare), Cymbals and drum hardware, Drum throne, Guitar amplifier Fender Twin Reverb, Guitar pedalboard, Bass amplifier Ampeg SVT-CL, Bass cabinet Ampeg SVT-810E, Keyboard Nord Stage 3, Synthesizer Moog Sub 37, Keyboard stand K&M, Playback laptop with RME audio interface.\n\nVă rugăm să ne confirmați până la 20.02.2027.\n\nMulțumesc,\nTour Manager\nTour manager, Artist X",
+  "status": "draft"
+ }
+}
