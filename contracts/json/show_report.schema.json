@@ -5,7 +5,7 @@
   "description": "Aggregated by code; the LLM summary is written from it and may only use its numbers and names. Stored in show_reports.json.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["concert", "kpis", "songs", "moment_of_night", "top", "weakest", "weakest_consecutive", "issues"],
+  "required": ["concert", "kpis", "songs", "peaks", "moment_of_night", "top", "weakest", "weakest_consecutive", "issues"],
   "properties": {
     "concert": {
       "type": "object",
@@ -41,16 +41,34 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["position", "title", "mean", "peak", "t_peak", "n_clips", "n_users", "insufficient"],
+        "required": ["position", "title", "start_t", "end_t", "mean", "peak", "t_peak", "n_clips", "n_users", "insufficient"],
         "properties": {
           "position": { "type": "integer", "minimum": 1 },
           "title": { "type": "string", "minLength": 1 },
+          "start_t": { "type": ["number", "null"], "minimum": 0, "description": "Concert time the song started (setlist_performed), seconds" },
+          "end_t": { "type": ["number", "null"], "minimum": 0 },
           "mean": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
           "peak": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
           "t_peak": { "type": ["number", "null"], "minimum": 0, "description": "Concert time of the peak, seconds" },
           "n_clips": { "type": "integer", "minimum": 0 },
           "n_users": { "type": "integer", "minimum": 0 },
           "insufficient": { "type": "boolean", "description": "Fewer than 3 participants: shown, but not ranked" }
+        }
+      }
+    },
+    "peaks": {
+      "type": "array",
+      "maxItems": 3,
+      "description": "The marked peaks of the curve (20 §4.2): local maxima with n_sources >= 3, at least 60 s apart, highest first",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["song", "t", "reaction", "n_sources"],
+        "properties": {
+          "song": { "type": ["string", "null"], "description": "Song title; null between songs" },
+          "t": { "type": "number", "minimum": 0, "description": "Start of the 10 s window, concert seconds" },
+          "reaction": { "type": "number", "minimum": 0, "maximum": 1 },
+          "n_sources": { "type": "integer", "minimum": 3 }
         }
       }
     },

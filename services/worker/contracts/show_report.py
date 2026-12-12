@@ -41,6 +41,11 @@ class Song(BaseModel):
     )
     position: int = Field(..., ge=1)
     title: str = Field(..., min_length=1)
+    start_t: float | None = Field(..., ge=0.0)
+    """
+    Concert time the song started (setlist_performed), seconds
+    """
+    end_t: float | None = Field(..., ge=0.0)
     mean: float | None = Field(..., ge=0.0, le=1.0)
     peak: float | None = Field(..., ge=0.0, le=1.0)
     t_peak: float | None = Field(..., ge=0.0)
@@ -53,6 +58,22 @@ class Song(BaseModel):
     """
     Fewer than 3 participants: shown, but not ranked
     """
+
+
+class Peak(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    song: str | None
+    """
+    Song title; null between songs
+    """
+    t: float = Field(..., ge=0.0)
+    """
+    Start of the 10 s window, concert seconds
+    """
+    reaction: float = Field(..., ge=0.0, le=1.0)
+    n_sources: int = Field(..., ge=3)
 
 
 class MomentOfNight(BaseModel):
@@ -85,6 +106,10 @@ class ShowReport(BaseModel):
     concert: Concert
     kpis: Kpis
     songs: list[Song]
+    peaks: list[Peak] = Field(..., max_length=3)
+    """
+    The marked peaks of the curve (20 §4.2): local maxima with n_sources >= 3, at least 60 s apart, highest first
+    """
     moment_of_night: MomentOfNight | None
     top: list[str]
     """

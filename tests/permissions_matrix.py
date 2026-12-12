@@ -167,6 +167,13 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/report",
     ),
     MatrixRow(
+        action="show_report_moment_clips",
+        method="GET",
+        route_template="/api/concerts/{concert_id}/moments",
+        allowed_roles=frozenset({"tour_manager", "artist"}),  # 20 §8: the label sees the peaks, never fan clips
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/moments?t=2710",
+    ),
+    MatrixRow(
         action="copilot_ask",
         method="POST",
         route_template="/api/copilot/ask",

@@ -20,12 +20,34 @@
     {
       "position": 9,
       "title": "Ecou",
+      "start_t": 2670,
+      "end_t": 2940,
       "mean": 0.88,
       "peak": 0.96,
       "t_peak": 2710,
       "n_clips": 46,
       "n_users": 33,
       "insufficient": false
+    }
+  ],
+  "peaks": [
+    {
+      "song": "Ecou",
+      "t": 2710,
+      "reaction": 0.96,
+      "n_sources": 20
+    },
+    {
+      "song": "Acasă",
+      "t": 4680,
+      "reaction": 0.95,
+      "n_sources": 18
+    },
+    {
+      "song": "Foc",
+      "t": 2430,
+      "reaction": 0.92,
+      "n_sources": 16
     }
   ],
   "moment_of_night": {
