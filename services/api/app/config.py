@@ -36,6 +36,7 @@ class Settings(BaseSettings):
 
     demo_password: str = ""
     demo_mode: bool = False
+    dev_tools: bool = False  # /dev test page (routers/dev.py); never enable outside a local stack
     session_secret: str = "tourmind-local-session-secret"
     cookie_secure: bool = True
     today_override: date | None = None

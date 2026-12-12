@@ -1,6 +1,7 @@
 """Tour Memory: songs, ingest panel, reactions, outputs (PRD 10-11)."""
 import io
 import json
+from typing import Literal
 from uuid import UUID
 
 import psycopg
@@ -199,3 +200,30 @@ async def get_reactions(concert_id: UUID, conn: psycopg.AsyncConnection = Depend
               "t_peak": _f(t_peak), "n_clips": clips, "n_users": users, "insufficient": insufficient}
              for sid, ref, title, pos, mean, peak, t_peak, clips, users, insufficient in await cur.fetchall()]
     return {"concert_id": str(concert_id), "timeline": timeline, "reactions": songs}
+
+
+OFFICIAL_KINDS = ("aftermovie", "teaser")  # reels and carousel are P1 (#53)
+
+
+class OutputsIn(BaseModel):
+    kinds: list[Literal["aftermovie", "teaser"]] = Field(min_length=1)
+    target_concert_id: UUID | None = None
+
+
+@router.post("/concerts/{concert_id}/outputs", status_code=202)
+async def generate_outputs(concert_id: UUID, body: OutputsIn, conn: psycopg.AsyncConnection = Depends(get_conn),
+                           _access: Access = Depends(require_role("tour_manager"))):
+    """Official results (11 §3, TMM-10, TMM-11): one `queued` render per kind, then `montage_tour`."""
+    kinds = list(dict.fromkeys(body.kinds))
+    async with conn.transaction():
+        render_ids = {}
+        for kind in kinds:
+            cur = await conn.execute(
+                "INSERT INTO renders (concert_id, kind, target_concert_id, status) VALUES (%s, %s, %s, 'queued')"
+                " RETURNING id", (concert_id, kind, body.target_concert_id if kind == "teaser" else None))
+            render_ids[kind] = str((await cur.fetchone())[0])
+        payload = {"kinds": kinds, "render_ids": render_ids}
+        if body.target_concert_id:
+            payload["target_concert_id"] = str(body.target_concert_id)
+        job_id = await jobs.aenqueue(conn, "montage_tour", payload, concert_id=concert_id)
+    return {"job_id": job_id, "renders": render_ids}

@@ -439,6 +439,40 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/outputs:
+    post:
+      tags:
+      - memory
+      summary: Generate Outputs
+      description: 'Official results (11 §3, TMM-10, TMM-11): one `queued` render
+        per kind, then `montage_tour`.'
+      operationId: generate_outputs_api_concerts__concert_id__outputs_post
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OutputsIn'
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/concerts/{concert_id}/ingest:
     get:
       tags:
@@ -1128,6 +1162,27 @@ components:
       - email
       - password
       title: LoginIn
+    OutputsIn:
+      properties:
+        kinds:
+          items:
+            type: string
+            enum:
+            - aftermovie
+            - teaser
+          type: array
+          minItems: 1
+          title: Kinds
+        target_concert_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Target Concert Id
+      type: object
+      required:
+      - kinds
+      title: OutputsIn
     PerformedIn:
       properties:
         songs:

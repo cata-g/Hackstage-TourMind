@@ -15,6 +15,7 @@ x-app-env: &app-env
     MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-tourmind-secret}
     SMTP_HOST: mailpit
     SMTP_PORT: "1025"
+    DEV_TOOLS: ${DEV_TOOLS:-0}  # 1 = /dev test page on the API (local only)
 
 services:
   postgres:
