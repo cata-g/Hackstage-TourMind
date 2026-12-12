@@ -1,0 +1,39 @@
+{
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "audio": {
+    "key": "reference/00000000-0000-4000-8000-000000000009/ecou.wav",
+    "start_s": 41.2,
+    "duration_s": 45.0,
+    "gain_db": -1.5
+  },
+  "shots": [
+    {
+      "kind": "video",
+      "src_key": "renders/00000000-0000-4000-8000-000000000001/cuts/00000000-0000-4000-8000-000000000050/0.mp4",
+      "start_frame": 0,
+      "duration_frames": 58,
+      "effect": "none"
+    },
+    {
+      "kind": "photo",
+      "src_key": "derived/00000000-0000-4000-8000-000000000001/m30.jpg",
+      "start_frame": 58,
+      "duration_frames": 29,
+      "effect": "ken_burns"
+    }
+  ],
+  "overlay": {
+    "key": "assets/00000000-0000-4000-8000-000000000003/overlay_9x16.png"
+  },
+  "cards": {
+    "outro": {
+      "lines": [
+        "Ecou · Artist X",
+        "Cluj · 27.02.2027"
+      ],
+      "duration_s": 2.5
+    }
+  }
+}

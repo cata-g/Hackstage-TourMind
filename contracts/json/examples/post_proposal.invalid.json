@@ -1,0 +1,17 @@
+{
+  "target_concert_id": "00000000-0000-4000-8000-000000000045",
+  "source_concert_id": "00000000-0000-4000-8000-0000000000bb",
+  "teaser_render_id": "00000000-0000-4000-8000-0000000000aa",
+  "hashtags": [
+    "#ArtistX",
+    "#Ecou",
+    "#Brasov"
+  ],
+  "platforms": [
+    "instagram_reels",
+    "tiktok"
+  ],
+  "proposed_at": "2027-03-02T19:00:00+02:00",
+  "targeting_note": "Promovează în zona Brașov.",
+  "note": null
+}

@@ -5,7 +5,7 @@ PY ?= python
 COMPOSE ?= docker compose
 
 .PHONY: help up infra down logs ps test-deps test test-e2e eval perf \
-        migrate seed reset check-testdata gen-types
+        migrate seed reset check-testdata gen-types check-types
 
 help:
 	@echo up            - build and start the whole stack
@@ -14,7 +14,7 @@ help:
 	@echo test-deps     - install the python test dependencies
 	@echo test          - U + I + A tests, needs make infra
 	@echo test-e2e      - Playwright smoke and E tests (apps/web)
-	@echo migrate seed reset check-testdata gen-types test-e2e eval perf
+	@echo migrate seed reset check-testdata gen-types check-types test-e2e eval perf
 
 up:
 	$(COMPOSE) up -d --build --wait
@@ -50,8 +50,14 @@ reset:
 check-testdata:
 	@echo not implemented yet - see issue 48
 
+# contracts/json -> Pydantic (api, worker) + TypeScript (web); FastAPI -> openapi.yaml -> api.d.ts (#3, 02 §7).
+# Needs make test-deps and `npm ci` in apps/web.
 gen-types:
-	@echo not implemented yet - see issue 3
+	$(PY) scripts/gen_types.py
+
+# TC-DAT-10: fails when a generated file is out of date (CI)
+check-types:
+	$(PY) scripts/gen_types.py --check
 
 # Playwright (T00 §2): needs Node 22 and `npx playwright install --with-deps chromium webkit` once in apps/web
 test-e2e:

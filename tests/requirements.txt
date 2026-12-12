@@ -3,3 +3,5 @@
 pytest==8.3.5
 httpx==0.28.1
 anthropic==2.20.0
+# make gen-types / TC-DAT-10 (#3): pinned, the generated files depend on the version
+datamodel-code-generator==0.111.0

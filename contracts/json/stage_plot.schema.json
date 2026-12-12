@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "stage_plot.schema.json",
+  "title": "Stage plot (21 §5.3)",
+  "description": "Generated from the requirements and drawn as SVG. y = 0 is the audience edge; x = 0 is stage left, from the musicians' point of view. Stored in rider_audits.stage_plot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["stage", "elements"],
+  "properties": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width_m", "depth_m"],
+      "properties": {
+        "width_m": { "type": "number", "exclusiveMinimum": 0 },
+        "depth_m": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "elements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "label", "x_m", "y_m", "status", "check_ids"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["drums", "keys", "bass", "guitar", "vocal", "monitor", "power", "riser", "di", "other"] },
+          "label": { "type": "string", "minLength": 1 },
+          "x_m": { "type": "number", "minimum": 0 },
+          "y_m": { "type": "number", "minimum": 0 },
+          "status": { "enum": ["green", "yellow", "red", null], "description": "The most severe of its checks; null without checks" },
+          "check_ids": { "type": "array", "items": { "type": "string", "format": "uuid" }, "description": "rider_checks.id" }
+        }
+      }
+    }
+  }
+}

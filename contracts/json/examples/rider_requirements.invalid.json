@@ -1,0 +1,64 @@
+{
+  "requirements": [
+    {
+      "category": "mic",
+      "item": "Shure KSM9",
+      "channel": "12",
+      "notes": "voce principală",
+      "brought_by_band": false,
+      "source_page": 3
+    },
+    {
+      "category": "di",
+      "item": "DI activ",
+      "qty": 6,
+      "channel": "8-10, 15-16",
+      "brought_by_band": false,
+      "source_page": 3
+    },
+    {
+      "category": "monitor",
+      "item": "wedge",
+      "qty": 5,
+      "brought_by_band": false,
+      "source_page": 4
+    },
+    {
+      "category": "iem",
+      "item": "sistem in-ear",
+      "qty": 1,
+      "brought_by_band": true,
+      "source_page": 4
+    },
+    {
+      "category": "power",
+      "item": "32A CEE",
+      "qty": 3,
+      "notes": "stage left",
+      "brought_by_band": false,
+      "source_page": 5
+    },
+    {
+      "category": "riser",
+      "item": "praticabil",
+      "qty": 1,
+      "spec": {
+        "min_w_m": 2,
+        "min_d_m": 2
+      },
+      "brought_by_band": false,
+      "source_page": 5
+    },
+    {
+      "category": "stage",
+      "item": "suprafață scenă",
+      "qty": 1,
+      "spec": {
+        "min_w_m": 10,
+        "min_d_m": 6
+      },
+      "brought_by_band": false,
+      "source_page": 5
+    }
+  ]
+}

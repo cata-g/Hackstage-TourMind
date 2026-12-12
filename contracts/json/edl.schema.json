@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "edl.schema.json",
+  "title": "Edit decision list (11 §4)",
+  "description": "Written by build_edl: consecutive slots with the same shot merged into one shot. Read by precut and compose (11 §10). Stored in edl.json; validation and fallback_used are columns of edl.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "kind", "concert_id", "target", "audio", "shots"],
+  "properties": {
+    "mode": { "enum": ["fan", "tour"] },
+    "kind": { "enum": ["personal_clip", "aftermovie", "reel", "teaser"] },
+    "concert_id": { "type": "string", "format": "uuid" },
+    "fan_id": { "type": ["string", "null"], "format": "uuid" },
+    "target_concert_id": { "type": ["string", "null"], "format": "uuid", "description": "Teaser: the concert promoted" },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "fps": { "type": "integer", "minimum": 1 },
+        "min_duration_s": { "type": "number", "minimum": 0 },
+        "max_duration_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "segment": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["start_s", "end_s"],
+      "description": "The part of the concert used (11 §5), concert time; null for soundtrack results",
+      "properties": {
+        "song_id": { "type": ["string", "null"], "format": "uuid" },
+        "start_s": { "type": "number", "minimum": 0 },
+        "end_s": { "type": "number", "minimum": 0 }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "key", "start_s", "duration_s"],
+      "description": "The audio plan (11 §9)",
+      "properties": {
+        "source": { "enum": ["studio", "fan_clip", "soundtrack"] },
+        "key": { "type": "string", "minLength": 1, "description": "MinIO key of the audio file" },
+        "media_id": { "type": ["string", "null"], "format": "uuid", "description": "source fan_clip: the clip whose sound is used" },
+        "start_s": { "type": "number", "minimum": 0, "description": "Offset in the audio file" },
+        "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+        "fade_in_s": { "type": "number", "minimum": 0 },
+        "fade_out_s": { "type": "number", "minimum": 0 },
+        "gain_db": { "type": "number" }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "media_id", "start_s", "duration_s", "effect"],
+        "properties": {
+          "kind": { "enum": ["video", "photo"] },
+          "media_id": { "type": "string", "format": "uuid" },
+          "slots": { "type": "array", "items": { "type": "integer", "minimum": 0 }, "description": "The slots merged into this shot" },
+          "section": { "type": "string" },
+          "start_s": { "type": "number", "minimum": 0, "description": "Start in the output, seconds" },
+          "duration_s": { "type": "number", "exclusiveMinimum": 0 },
+          "src_in_s": { "type": ["number", "null"], "minimum": 0, "description": "Video: where the cut starts in the original; null for photos" },
+          "effect": { "$ref": "#/$defs/effect" }
+        }
+      }
+    },
+    "cards": { "$ref": "#/$defs/cards" }
+  },
+  "$defs": {
+    "effect": {
+      "enum": ["none", "zoom_in", "zoom_out", "flash", "ken_burns", "photo_dump", "speed_ramp", "parallax"],
+      "description": "video: none, zoom_in, zoom_out, flash (chorus downbeat); photo: ken_burns, photo_dump (chorus); speed_ramp and parallax are P2"
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines", "duration_s"],
+      "properties": {
+        "lines": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "duration_s": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "cards": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intro": { "$ref": "#/$defs/card" },
+        "outro": { "$ref": "#/$defs/card" }
+      }
+    }
+  }
+}

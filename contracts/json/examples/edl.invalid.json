@@ -1,0 +1,36 @@
+{
+  "mode": "fan",
+  "kind": "personal_clip",
+  "concert_id": "00000000-0000-4000-8000-000000000001",
+  "fan_id": "00000000-0000-4000-8000-000000000002",
+  "target_concert_id": null,
+  "target": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "min_duration_s": 30,
+    "max_duration_s": 60
+  },
+  "segment": {
+    "song_id": "00000000-0000-4000-8000-000000000009",
+    "start_s": 2671.0,
+    "end_s": 2716.0
+  },
+  "audio": {
+    "source": "studio",
+    "key": "reference/00000000-0000-4000-8000-000000000009/ecou.wav",
+    "media_id": null,
+    "start_s": 41.2,
+    "duration_s": 45.0,
+    "gain_db": -1.5
+  },
+  "cards": {
+    "outro": {
+      "lines": [
+        "Ecou · Artist X",
+        "Cluj · 27.02.2027"
+      ],
+      "duration_s": 2.5
+    }
+  }
+}

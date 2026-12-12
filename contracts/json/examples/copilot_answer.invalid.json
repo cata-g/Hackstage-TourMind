@@ -1,0 +1,18 @@
+{
+  "answer": "Rider-ul cere Shure KSM9 pe canalul 12. Sala a confirmat pe email că are doar Beta 58A, iar solistul a acceptat înlocuirea.",
+  "citations": [
+    {
+      "chunk_id": "00000000-0000-4000-8000-000000000201",
+      "document": "Rider Artist X",
+      "page": 3,
+      "quote": "Ch 12 · Lead vocal · Shure KSM9"
+    },
+    {
+      "chunk_id": "00000000-0000-4000-8000-000000000202",
+      "document": "Răspuns Hala Someș",
+      "page": null,
+      "quote": "Avem doar Beta 58A pentru voce; solistul a confirmat că e în regulă."
+    }
+  ],
+  "suggested_contact": null
+}

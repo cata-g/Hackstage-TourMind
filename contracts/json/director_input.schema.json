@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "director_input.schema.json",
+  "title": "Director input (11 §7.1)",
+  "description": "What the montage director (LLM) receives: the slot grid and up to 5 scored candidates per slot. Compact JSON, IDs only: no video, no people's names.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "output", "rules", "audio", "slots", "candidates"],
+  "properties": {
+    "mode": { "enum": ["fan", "tour"] },
+    "output": { "enum": ["personal_clip", "aftermovie", "reel", "teaser"] },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_uses_per_media", "photo_share_max"],
+      "properties": {
+        "own_share_min": { "type": "number", "minimum": 0, "maximum": 1, "description": "Mode fan: the fan's own media cover at least this share (V3)" },
+        "max_uses_per_media": { "type": "integer", "minimum": 1, "description": "V4: 3, aftermovie 2" },
+        "photo_share_max": { "type": "number", "minimum": 0, "maximum": 1, "description": "V6: 0.2 personal clip, 0.3 aftermovie and teaser" }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "song"],
+      "properties": {
+        "kind": { "enum": ["live", "soundtrack"], "description": "live sound (11 §9) or the studio soundtrack" },
+        "song": { "type": "string", "minLength": 1 },
+        "bpm": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["slot", "section", "beats"],
+        "properties": {
+          "slot": { "type": "integer", "minimum": 0 },
+          "section": { "type": "string", "minLength": 1, "description": "Song section label: intro, verse, chorus, bridge, outro …" },
+          "beats": { "type": "integer", "minimum": 1 },
+          "concert_t": {
+            "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 },
+            "description": "[start, end] in concert time, seconds; results with live sound"
+          }
+        }
+      }
+    },
+    "candidates": {
+      "type": "object",
+      "description": "Slot number (as a string) → its candidates, best first",
+      "propertyNames": { "pattern": "^[0-9]+$" },
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5,
+        "items": { "$ref": "#/$defs/candidate" }
+      }
+    }
+  },
+  "$defs": {
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cand", "media", "type", "own", "quality", "source"],
+      "properties": {
+        "cand": { "type": "string", "minLength": 1 },
+        "media": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["video", "photo"] },
+        "own": { "type": "boolean", "description": "The fan's own media (mode fan)" },
+        "shot": { "enum": ["stage_wide", "stage_close", "crowd", "crowd_singing", "other", null] },
+        "quality": { "type": "number", "minimum": 0, "maximum": 1 },
+        "reaction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "source": { "enum": ["fan", "pro", "team"] }
+      }
+    }
+  }
+}

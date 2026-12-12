@@ -1,0 +1,38 @@
+{
+  "mode": "fan",
+  "output": "personal_clip",
+  "rules": {
+    "own_share_min": 0.6,
+    "max_uses_per_media": 3,
+    "photo_share_max": 0.2
+  },
+  "audio": {
+    "kind": "live",
+    "song": "Ecou",
+    "bpm": 124
+  },
+  "candidates": {
+    "0": [
+      {
+        "cand": "c1",
+        "media": "m17",
+        "type": "video",
+        "own": true,
+        "shot": "crowd_singing",
+        "quality": 0.82,
+        "reaction": 0.91,
+        "source": "fan"
+      },
+      {
+        "cand": "c2",
+        "media": "m244",
+        "type": "video",
+        "own": false,
+        "shot": "stage_wide",
+        "quality": 0.77,
+        "reaction": 0.91,
+        "source": "pro"
+      }
+    ]
+  }
+}

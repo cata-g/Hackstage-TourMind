@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "copilot_answer.schema.json",
+  "title": "Crew Copilot answer (22 §6)",
+  "description": "At most 3 sentences, only from the chunks found, a citation for every claim. Code drops citations whose chunk or quote is not found; an answer without a valid citation becomes \"nu găsesc\". Stored in copilot_messages.answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answer", "citations", "not_found", "suggested_contact"],
+  "properties": {
+    "answer": { "type": "string" },
+    "citations": { "type": "array", "items": { "$ref": "#/$defs/citation" } },
+    "not_found": { "type": "boolean" },
+    "suggested_contact": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "citation"],
+      "description": "When the answer is not found: who to ask (e.g. the venue's production contact), with its source",
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "role": { "type": ["string", "null"] },
+        "email": { "type": ["string", "null"] },
+        "phone": { "type": ["string", "null"] },
+        "citation": { "anyOf": [{ "$ref": "#/$defs/citation" }, { "type": "null" }] }
+      }
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["chunk_id", "document", "page", "quote"],
+      "properties": {
+        "chunk_id": { "type": "string", "format": "uuid" },
+        "document": { "type": "string", "minLength": 1, "description": "Document title" },
+        "page": { "type": ["integer", "null"], "minimum": 1 },
+        "quote": { "type": "string", "minLength": 1, "description": "Must appear in the chunk text (spaces and diacritics normalized)" }
+      }
+    }
+  }
+}

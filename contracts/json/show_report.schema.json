@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "show_report.schema.json",
+  "title": "Show report data (20 §5)",
+  "description": "Aggregated by code; the LLM summary is written from it and may only use its numbers and names. Stored in show_reports.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["concert", "kpis", "songs", "moment_of_night", "top", "weakest", "weakest_consecutive", "issues"],
+  "properties": {
+    "concert": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "city", "venue", "date", "data_label"],
+      "properties": {
+        "id": { "type": "string", "format": "uuid" },
+        "city": { "type": "string", "minLength": 1 },
+        "venue": { "type": "string", "minLength": 1 },
+        "date": { "type": "string", "format": "date" },
+        "data_label": { "enum": ["real", "demonstrativ"] }
+      }
+    },
+    "kpis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tickets_sold", "capacity", "participants", "participants_pct", "clips", "photos", "synced_pct",
+                   "coverage_pct", "mean_reaction"],
+      "properties": {
+        "tickets_sold": { "type": ["integer", "null"], "minimum": 0 },
+        "capacity": { "type": "integer", "minimum": 0 },
+        "participants": { "type": "integer", "minimum": 0 },
+        "participants_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "clips": { "type": "integer", "minimum": 0 },
+        "photos": { "type": "integer", "minimum": 0 },
+        "synced_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "coverage_pct": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+        "mean_reaction": { "type": ["number", "null"], "minimum": 0, "maximum": 1 }
+      }
+    },
+    "songs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["position", "title", "mean", "peak", "t_peak", "n_clips", "n_users", "insufficient"],
+        "properties": {
+          "position": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string", "minLength": 1 },
+          "mean": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "peak": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "t_peak": { "type": ["number", "null"], "minimum": 0, "description": "Concert time of the peak, seconds" },
+          "n_clips": { "type": "integer", "minimum": 0 },
+          "n_users": { "type": "integer", "minimum": 0 },
+          "insufficient": { "type": "boolean", "description": "Fewer than 3 participants: shown, but not ranked" }
+        }
+      }
+    },
+    "moment_of_night": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["song", "section", "t", "reaction"],
+      "properties": {
+        "song": { "type": "string", "minLength": 1 },
+        "section": { "type": ["string", "null"] },
+        "t": { "type": "number", "minimum": 0 },
+        "reaction": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "top": { "type": "array", "items": { "type": "string" }, "description": "Song titles, best first" },
+    "weakest": { "type": "array", "items": { "type": "string" }, "description": "Song titles, weakest first" },
+    "weakest_consecutive": { "type": "boolean", "description": "The two weakest songs were played one after the other" },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["time", "severity", "text"],
+        "properties": {
+          "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+          "severity": { "enum": ["info", "minor", "major"] },
+          "text": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
