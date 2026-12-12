@@ -115,6 +115,22 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-brasov']}/budget",
     ),
     MatrixRow(
+        action="reactions_read",
+        method="GET",
+        route_template="/api/concerts/{concert_id}/reactions",
+        allowed_roles=frozenset({"tour_manager", "artist", "label"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/reactions",
+    ),
+    MatrixRow(
+        action="reactions_recompute",
+        method="POST",
+        route_template="/api/concerts/{concert_id}/recompute-reactions",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/recompute-reactions",
+        # Cluj is demonstrative: the business rule answers 409, which still proves the role was allowed
+        ok_statuses=frozenset({200, 201, 202, 204, 409, 501}),
+    ),
+    MatrixRow(
         action="show_report_read",
         method="GET",
         route_template="/api/concerts/{concert_id}/report",
