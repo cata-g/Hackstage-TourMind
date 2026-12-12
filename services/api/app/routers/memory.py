@@ -11,10 +11,21 @@ from tourmind_common import jobs
 
 from app import storage
 from app.db import get_conn
+from app.deps.permissions import Access, current_user_id, require_role, tour_access
 
 router = APIRouter(tags=["memory"])
 
 _PART_SIZE = 10 * 1024 * 1024
+
+
+async def song_manager(song_id: UUID, conn: psycopg.AsyncConnection = Depends(get_conn),
+                       user_id: UUID = Depends(current_user_id)) -> Access:
+    """`require_role` only knows tour_id / concert_id, so a song is resolved to its tour first (404 if unknown)."""
+    cur = await conn.execute("SELECT tour_id FROM songs WHERE id = %s", (song_id,))
+    row = await cur.fetchone()
+    if row is None:
+        raise HTTPException(404, "nu există")
+    return await tour_access(conn, row[0], user_id, {"tour_manager"})
 
 
 def _is_wav(head: bytes) -> bool:
@@ -34,11 +45,9 @@ def _parse_sections(raw: bytes) -> bytes:
 
 @router.post("/songs/{song_id}/reference", status_code=202)
 async def upload_reference(song_id: UUID, request: Request, file: UploadFile, sections: UploadFile | None = None,
-                           conn: psycopg.AsyncConnection = Depends(get_conn)):
-    """Reference WAV (+ optional manual sections, 02 §5.5) → MinIO, then `analyze_song` (TMI-01).
-
-    TODO(#15): require_role(tour_manager).
-    """
+                           conn: psycopg.AsyncConnection = Depends(get_conn),
+                           _access: Access = Depends(song_manager)):
+    """Reference WAV (+ optional manual sections, 02 §5.5) → MinIO, then `analyze_song` (TMI-01). Tour manager only."""
     cur = await conn.execute("SELECT tour_id FROM songs WHERE id = %s", (song_id,))
     row = await cur.fetchone()
     if row is None:
@@ -116,11 +125,9 @@ FROM media m WHERE w.media_id = m.id AND m.concert_id = %(concert)s AND m.status
 
 
 @router.put("/concerts/{concert_id}/performed")
-async def put_performed(concert_id: UUID, body: PerformedIn, conn: psycopg.AsyncConnection = Depends(get_conn)):
-    """Song starts entered by the tour manager (TMI-08); placed media follow the new starts.
-
-    TODO(#15): require_role(tour_manager).
-    """
+async def put_performed(concert_id: UUID, body: PerformedIn, conn: psycopg.AsyncConnection = Depends(get_conn),
+                        _access: Access = Depends(require_role("tour_manager"))):
+    """Song starts entered by the tour manager (TMI-08); placed media follow the new starts."""
     p = {"concert": concert_id}
     async with conn.transaction():
         cur = await conn.execute("SELECT 1 FROM concerts WHERE id = %(concert)s FOR UPDATE", p)
