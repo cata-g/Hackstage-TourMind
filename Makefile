@@ -61,4 +61,4 @@ eval:
 	$(PY) -m pytest -m llm
 
 perf:
-	@echo not implemented yet - see issue 47
+	$(PY) -m pytest -m perf -s -o addopts=-ra

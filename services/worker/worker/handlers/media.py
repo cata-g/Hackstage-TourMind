@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 import tempfile
 from dataclasses import dataclass
@@ -19,9 +20,11 @@ from tourmind_common.clock import DEFAULT_TZ
 from tourmind_common.jobs import Job, register
 from tourmind_common.storage import client_from_env
 
-from worker.memory import placement, sync
+from worker.memory import placement, sync, windows
 from worker.memory.features import SR, SyncFeatures
 from worker.memory.preprocess import MediaValidationError, PreprocessResult, preprocess_file
+
+log = logging.getLogger("worker.ingest")
 
 
 @dataclass(frozen=True)
@@ -293,7 +296,21 @@ def ingest_media(job: Job) -> None:
                     performed=performed, tmp_dir=tmp_dir,
                 )
 
+                # 10 §9: placed media, and pro photos even when unplaced, get 2 s window signals
+                raw_windows: list = []
+                sections: list = []
+                signals_error: str | None = None
+                if outcome.status == "placed" or (res.media_type == "photo" and source == "pro"):
+                    try:
+                        raw_windows, sections = windows.analyze(res, raw_path, outcome, mc=mc, conn=conn,
+                                                                tmp_dir=tmp_dir)
+                    except Exception as exc:  # placement stays valid; the reason is kept in meta
+                        signals_error = f"{type(exc).__name__}: {exc}"
+                        log.exception("signals_failed media=%s", media_id)
+
             meta = dict(res.meta)
+            if signals_error:
+                meta["signals_error"] = signals_error
             if outcome.has_usable_audio is False:
                 meta["has_audio"] = False
 
@@ -351,6 +368,10 @@ def ingest_media(job: Job) -> None:
                         media_id,
                     ),
                 )
+                if raw_windows:
+                    windows.store(conn, media_id=media_id, concert_id=concert_id_s, outcome=outcome,
+                                  raws=raw_windows, sections=sections)
+                    windows.renormalize_concert(conn, concert_id_s)
                 if outcome.status == "placed" and data_label == "real":
                     already_queued = conn.execute(
                         """SELECT 1 FROM jobs
