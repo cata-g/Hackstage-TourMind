@@ -86,3 +86,19 @@ def cluj_world(conn: psycopg.Connection) -> dict:
     seed_zone_totals(conn, ids)
     seed_cluj_report(conn, ids)
     return ids
+
+
+def cluj_report() -> dict:
+    """The Cluj report JSON of 20 §5 with all 14 songs (contracts example + D04 §1), for tests without a database."""
+    import json
+    from pathlib import Path
+
+    from reports import aggregate as agg
+    from tests.support.radar_data import SONGS
+
+    root = Path(__file__).resolve().parents[2]
+    report = json.loads((root / "contracts/json/examples/show_report.valid.json").read_text(encoding="utf-8"))
+    titles = {ref: title for ref, title, _tempo in SONGS}
+    report["songs"] = agg.song_rows([agg.Song(ref, pos, titles[ref], start, end, mean, peak, tp, clips, users, False)
+                                     for pos, (ref, start, end, mean, peak, tp, users, clips) in enumerate(CLUJ, 1)])
+    return report
