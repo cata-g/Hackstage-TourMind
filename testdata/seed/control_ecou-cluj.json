@@ -1,0 +1,95 @@
+{
+  "_source": "date-de-test/D04-reactii-cluj.md §4: expected values for the seed test (TC-DAT-05) and Show Report (TC-SR-02, TC-SR-03)",
+  "concert": "ecou-cluj",
+  "end_t": 4775,
+  "windows": 478,
+  "t_first": 0,
+  "t_last": 4770,
+  "t_step": 10,
+  "windows_with_source": 382,
+  "coverage_pct": 79.9,
+  "confidence": {
+    "high": 270,
+    "medium": 26,
+    "low": 86,
+    "none": 96
+  },
+  "max": {
+    "reaction": 0.96,
+    "t": 2710,
+    "unique": true
+  },
+  "top_peaks": {
+    "rule": "n_sources >= 3, at least 60 s apart",
+    "peaks": [
+      {
+        "song": "ecou",
+        "t": 2710,
+        "reaction": 0.96,
+        "n_sources": 20
+      },
+      {
+        "song": "acasa",
+        "t": 4680,
+        "reaction": 0.95,
+        "n_sources": 18
+      },
+      {
+        "song": "foc",
+        "t": 2430,
+        "reaction": 0.92,
+        "n_sources": 16
+      }
+    ]
+  },
+  "per_song_weighted_mean_tolerance": 0.005,
+  "evening_mean": 0.6164,
+  "evening_mean_display": "0,62",
+  "moment_of_night": {
+    "song": "ecou",
+    "t": 2710,
+    "seconds_into_song": 45,
+    "section": "chorus",
+    "minute": 45,
+    "text": "refrenul piesei «Ecou», minutul 45"
+  },
+  "segments": 14,
+  "gap_starts": [
+    0,
+    300,
+    600,
+    890,
+    1260,
+    1570,
+    1970,
+    2270,
+    2570,
+    2970,
+    3290,
+    3610,
+    3930,
+    4270
+  ],
+  "demo_stats": {
+    "participants": 186,
+    "clips": 412,
+    "photos": 960,
+    "clips_placed": 389
+  },
+  "b": {
+    "inceput": 0.481,
+    "drumul": 0.5688,
+    "neon": 0.7021,
+    "ploaie": 0.3414,
+    "fara-harta": 0.5283,
+    "scrisoare": 0.2947,
+    "liniste": 0.2481,
+    "foc": 0.7669,
+    "ecou": 0.8589,
+    "oras": 0.6207,
+    "valuri": 0.5521,
+    "doi": 0.6664,
+    "ultimul-tren": 0.6042,
+    "acasa": 0.8884
+  }
+}
