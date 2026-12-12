@@ -111,6 +111,8 @@ services:
     build: services/video
     <<: *app-env
     ports: ["3100:3100"]
+    # Chrome Headless Shell (~100 MB) is downloaded on the first render; the volume keeps it across rebuilds
+    volumes: [remotioncache:/app/node_modules/.remotion]
     depends_on:
       minio-init: { condition: service_completed_successfully }
     healthcheck:
@@ -132,3 +134,4 @@ volumes:
   pgdata:
   miniodata:
   llmcache:
+  remotioncache:
