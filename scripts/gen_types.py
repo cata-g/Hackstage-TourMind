@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import difflib
 import json
 import os
 import shutil
@@ -144,6 +145,11 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         if stale:
             print("Types out of date; run `make gen-types`:", *stale, sep="\n  ")
+            for path, text in expected.items():  # what differs, so the fix is obvious from the CI log
+                if path.is_file() and path.read_text(encoding="utf-8") != text:
+                    diff = difflib.unified_diff(path.read_text(encoding="utf-8").splitlines(), text.splitlines(),
+                                                f"repo/{path.relative_to(ROOT)}", "generated", lineterm="", n=2)
+                    print(*list(diff)[:60], sep="\n")
             return 1
         print(f"{len(expected)} generated files up to date")
         return 0
