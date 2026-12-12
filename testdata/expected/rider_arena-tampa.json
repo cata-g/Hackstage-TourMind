@@ -1,0 +1,30 @@
+{
+  "venue": "arena-tampa",
+  "counts": {
+    "green": 22,
+    "yellow": 1,
+    "red": 1
+  },
+  "non_green": [
+    {
+      "item_normalized": "drumfill",
+      "status": "red",
+      "rider_qty": 1,
+      "venue_qty": 0
+    },
+    {
+      "item_normalized": "shureksm9",
+      "status": "yellow",
+      "venue_item": "shurebeta58a",
+      "reason_contains": "echivalent"
+    }
+  ],
+  "stage_plot": {
+    "red": [
+      "drumfill"
+    ],
+    "yellow": [
+      "vox"
+    ]
+  }
+}

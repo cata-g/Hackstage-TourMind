@@ -1,0 +1,284 @@
+{
+  "_source": "date-de-test/D02 §2: the 24 requirements of testdata/docs/rider_artistx_2027.pdf after normalization and merging (21 §5.1)",
+  "_match_rule": "R01-R13 match exactly on category, item_normalized, qty and channel; for backline only the count (11) and brought_by_band = true are checked, since the names can be written in several ways",
+  "rider": "docs/rider_artistx_2027.pdf",
+  "count": 24,
+  "channels": {
+    "first": 1,
+    "last": 16,
+    "table_page": 3
+  },
+  "extraction_message": "Am extras canalele 1–16 din tabelul de pe pagina 3",
+  "items": [
+    {
+      "id": "R01",
+      "category": "mic",
+      "item_normalized": "shurebeta91a",
+      "qty": 1,
+      "channel": "1",
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 3
+    },
+    {
+      "id": "R02",
+      "category": "mic",
+      "item_normalized": "shuresm57",
+      "qty": 4,
+      "channel": "2, 4-5, 11",
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 3
+    },
+    {
+      "id": "R03",
+      "category": "mic",
+      "item_normalized": "shuresm81",
+      "qty": 3,
+      "channel": "3, 6-7",
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 3
+    },
+    {
+      "id": "R04",
+      "category": "di",
+      "item_normalized": "diactiv",
+      "qty": 6,
+      "channel": "8-10, 15-16",
+      "brought_by_band": false,
+      "spec": null,
+      "notes": "+1 de rezervă",
+      "source_page": 3
+    },
+    {
+      "id": "R05",
+      "category": "mic",
+      "item_normalized": "shureksm9",
+      "qty": 1,
+      "channel": "12",
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 3
+    },
+    {
+      "id": "R06",
+      "category": "mic",
+      "item_normalized": "shuresm58",
+      "qty": 2,
+      "channel": "13-14",
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 3
+    },
+    {
+      "id": "R07",
+      "category": "monitor",
+      "item_normalized": "wedge",
+      "qty": 5,
+      "channel": null,
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 4
+    },
+    {
+      "id": "R08",
+      "category": "monitor",
+      "item_normalized": "sidefill",
+      "qty": 2,
+      "channel": null,
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 4
+    },
+    {
+      "id": "R09",
+      "category": "monitor",
+      "item_normalized": "drumfill",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": false,
+      "spec": null,
+      "notes": null,
+      "source_page": 4
+    },
+    {
+      "id": "R10",
+      "category": "iem",
+      "item_normalized": "iem",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 4
+    },
+    {
+      "id": "R11",
+      "category": "stage",
+      "item_normalized": "scena",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": false,
+      "spec": {
+        "min_w_m": 10,
+        "min_d_m": 6
+      },
+      "notes": null,
+      "source_page": 5
+    },
+    {
+      "id": "R12",
+      "category": "riser",
+      "item_normalized": "praticabil",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": false,
+      "spec": {
+        "min_w_m": 2,
+        "min_d_m": 2
+      },
+      "notes": null,
+      "source_page": 5
+    },
+    {
+      "id": "R13",
+      "category": "power",
+      "item_normalized": "32acee",
+      "qty": 3,
+      "channel": null,
+      "brought_by_band": false,
+      "spec": null,
+      "notes": "stage left",
+      "source_page": 5
+    },
+    {
+      "id": "R14",
+      "category": "backline",
+      "item": "Drum kit Yamaha Recording Custom (22″ kick, 12″ and 16″ toms, 14″ snare)",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R15",
+      "category": "backline",
+      "item": "Cymbals and drum hardware",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R16",
+      "category": "backline",
+      "item": "Drum throne",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R17",
+      "category": "backline",
+      "item": "Guitar amplifier Fender Twin Reverb",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R18",
+      "category": "backline",
+      "item": "Guitar pedalboard",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R19",
+      "category": "backline",
+      "item": "Bass amplifier Ampeg SVT-CL",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R20",
+      "category": "backline",
+      "item": "Bass cabinet Ampeg SVT-810E",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R21",
+      "category": "backline",
+      "item": "Keyboard Nord Stage 3",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R22",
+      "category": "backline",
+      "item": "Synthesizer Moog Sub 37",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R23",
+      "category": "backline",
+      "item": "Keyboard stand K&M",
+      "qty": 2,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    },
+    {
+      "id": "R24",
+      "category": "backline",
+      "item": "Playback laptop with RME audio interface",
+      "qty": 1,
+      "channel": null,
+      "brought_by_band": true,
+      "spec": null,
+      "notes": null,
+      "source_page": 6
+    }
+  ]
+}
