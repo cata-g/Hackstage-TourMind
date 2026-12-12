@@ -13,7 +13,7 @@ from pathlib import Path
 
 from tourmind_common import keys
 
-from worker.montage.tools import ffmpeg, display_size, probe
+from montage.tools import ffmpeg, display_size, probe
 
 FPS = 30
 BLUR = "boxblur=40:8"

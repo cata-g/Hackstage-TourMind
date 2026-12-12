@@ -34,7 +34,7 @@ const minio = () => {
   return minioClient;
 };
 
-// `<bucket>/<object key>`, the convention of the props (see worker/montage/props.py)
+// `<bucket>/<object key>`, the convention of the props (see montage/props.py)
 const splitKey = (value, what) => {
   const i = typeof value === "string" ? value.indexOf("/") : -1;
   if (i <= 0 || i === value.length - 1) throw new RequestError(`${what}: expected "<bucket>/<key>", got ${JSON.stringify(value)}`);

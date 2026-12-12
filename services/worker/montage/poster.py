@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from worker.montage.props import bucket_key
+from montage.props import bucket_key
 
 WIDTH, HEIGHT = 1080, 1350
 FACE_BONUS = 0.05  # per face up to MAX_FACES: a photo with people reads better on a poster than an empty stage

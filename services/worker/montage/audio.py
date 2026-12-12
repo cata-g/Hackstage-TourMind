@@ -14,7 +14,7 @@ from typing import Literal
 
 import numpy as np
 
-from worker.montage.tools import bin_path, ffmpeg, run
+from montage.tools import bin_path, ffmpeg, run
 
 STUDIO_MIN_CONFIDENCE = 0.8
 TARGET_LUFS = -14.0

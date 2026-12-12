@@ -29,7 +29,7 @@ def split_bucket_key(value: str) -> tuple[str, str]:
 
 
 def _contracts_dir() -> Path:
-    return Path(os.environ.get("CONTRACTS_DIR") or Path(__file__).resolve().parents[4] / "contracts")
+    return Path(os.environ.get("CONTRACTS_DIR") or Path(__file__).resolve().parents[3] / "contracts")
 
 
 def validate_props(props: dict) -> dict:

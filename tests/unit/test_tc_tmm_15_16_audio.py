@@ -4,7 +4,7 @@ import pytest
 import soundfile as sf
 
 from tests.support.audio import SR, make_song
-from worker.montage.audio import (AudioPlan, ClipInfo, count_clipped_peaks, measure_loudness, normalise_audio,
+from montage.audio import (AudioPlan, ClipInfo, count_clipped_peaks, measure_loudness, normalise_audio,
                                   plan_audio)
 
 SONG = "reference/tour/songs/ecou.wav"

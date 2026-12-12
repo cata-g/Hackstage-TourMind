@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from worker.montage.precut import MediaSource, cut_shot, delete_cuts, geometry_filter, precut_edl
-from worker.montage.tools import bin_path, display_size, ffmpeg, probe
+from montage.precut import MediaSource, cut_shot, delete_cuts, geometry_filter, precut_edl
+from montage.tools import bin_path, display_size, ffmpeg, probe
 
 FPS = 30
 CONCERT, EDL_ID = str(uuid.uuid4()), str(uuid.uuid4())

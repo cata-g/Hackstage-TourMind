@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from worker.montage import poster
-from worker.montage.props import (build_props, bucket_key, overlay_key, snap_to_beat, split_bucket_key,
+from montage import poster
+from montage.props import (build_props, bucket_key, overlay_key, snap_to_beat, split_bucket_key,
                                   timeline_beats, validate_props)
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "contracts" / "json" / "examples"

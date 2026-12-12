@@ -21,11 +21,11 @@ from tourmind_common import keys
 from tourmind_common.storage import client_from_env
 
 from tests.support.audio import SR, make_song
-from worker.montage import poster
-from worker.montage.audio import AudioPlan, measure_loudness, normalise_audio
-from worker.montage.props import build_props, timeline_beats
-from worker.montage.render_client import RenderError, render
-from worker.montage.tools import bin_path, ffmpeg, probe
+from montage import poster
+from montage.audio import AudioPlan, measure_loudness, normalise_audio
+from montage.props import build_props, timeline_beats
+from montage.render_client import RenderError, render
+from montage.tools import bin_path, ffmpeg, probe
 
 pytestmark = [pytest.mark.render, pytest.mark.integration]
 
