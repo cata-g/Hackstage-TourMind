@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TourMind · test aftermovie</title>
+<style>
+  :root { --bg:#111418; --card:#1b2027; --line:#2c333d; --text:#e8eaed; --muted:#9aa3ad; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --acc:#58a6ff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  label { display:block; margin: 8px 0 4px; color: var(--muted); font-size: 13px; }
+  input[type=file] { display:block; width:100%; color: var(--text); }
+  button { background: var(--acc); color:#0b1220; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; margin-top:12px; }
+  button:disabled { opacity:.45; cursor:default; }
+  table { width:100%; border-collapse: collapse; font-size: 14px; }
+  td, th { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); } .muted { color: var(--muted); }
+  #log { font: 12px/1.5 ui-monospace, monospace; color: var(--muted); white-space: pre-wrap; max-height: 160px; overflow:auto; }
+  video { width:100%; border-radius:8px; margin-top:10px; background:#000; }
+  .bar { height:4px; background: var(--line); border-radius:2px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background: var(--acc); width:0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Test aftermovie 3 · Tour Memory</h1>
+  <p class="lead">Pagină de dev (DEV_TOOLS=1). Coloana sonoră + clipuri și poze din concert → procesare reală → aftermovie pe beat-urile piesei, cu sunetul clipurilor tăiat.</p>
+
+  <section>
+    <h2>1. Piesa și clipurile</h2>
+    <label for="song">Coloana sonoră a aftermovie-ului (WAV)</label>
+    <input type="file" id="song" accept=".wav,audio/wav">
+    <label for="clips">Clipuri și poze (.mp4, .mov, .jpg, .jpeg, .heic, .png)</label>
+    <input type="file" id="clips" multiple accept=".mp4,.mov,.jpg,.jpeg,.heic,.png,video/*,image/*">
+    <button id="start">Încarcă și procesează</button>
+  </section>
+
+  <section>
+    <h2>2. Procesare</h2>
+    <div id="songState" class="muted">Încă nimic încărcat.</div>
+    <table><thead><tr><th>Fișier</th><th>Status</th><th>Plasare</th><th>Ferestre</th></tr></thead><tbody id="media"></tbody></table>
+  </section>
+
+  <section>
+    <h2>3. Aftermovie</h2>
+    <button id="generate" disabled>Generează aftermovie</button>
+    <button id="generateShort" disabled>Story 15 s (toate fișierele, 9:16)</button>
+    <div id="renders" class="muted" style="margin-top:10px">Disponibil după ce se termină procesarea.</div>
+  </section>
+
+  <section><h2>Jurnal</h2><div id="log"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let concertId = null, songId = null, timer = null;
+
+function log(msg) { $("log").textContent += new Date().toLocaleTimeString() + "  " + msg + "\n"; $("log").scrollTop = 1e9; }
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: "include", ...opts });
+  if (!r.ok) { const t = await r.text(); throw new Error(`${opts.method || "GET"} ${path} → ${r.status}: ${t}`); }
+  return r.status === 204 ? null : r.json();
+}
+
+function audioDuration(file) {
+  return new Promise((resolve) => {
+    const a = document.createElement("audio");
+    a.preload = "metadata";
+    a.onloadedmetadata = () => { resolve(isFinite(a.duration) ? a.duration : 0); URL.revokeObjectURL(a.src); };
+    a.onerror = () => resolve(0);
+    a.src = URL.createObjectURL(file);
+  });
+}
+
+function putWithProgress(url, file, bar) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("PUT", url);
+    x.upload.onprogress = (e) => { if (e.lengthComputable) bar.style.width = (100 * e.loaded / e.total) + "%"; };
+    x.onload = () => (x.status < 300 ? resolve() : reject(new Error(`upload ${file.name}: ${x.status} ${x.responseText}`)));
+    x.onerror = () => reject(new Error(`upload ${file.name}: rețea sau CORS`));
+    x.send(file);
+  });
+}
+
+$("start").onclick = async () => {
+  const song = $("song").files[0], clips = [...$("clips").files];
+  if (!song || !clips.length) { alert("Alege piesa și cel puțin un clip."); return; }
+  $("start").disabled = true;
+  try {
+    const duration = await audioDuration(song) || 240;
+    const setup = await api("/dev/setup", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ title: song.name.replace(/\.[^.]+$/, ""), duration_s: duration }) });
+    concertId = setup.concert_id; songId = setup.song_id;
+    log(`concert ${concertId} creat · piesa ${duration.toFixed(0)} s`);
+
+    const fd = new FormData(); fd.append("file", song, song.name);
+    await api(`/api/songs/${songId}/reference`, { method: "POST", body: fd });
+    log("piesa încărcată · analiza pornește");
+
+    for (const file of clips) {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td>${file.name}</td><td colspan="3"><div class="bar"><i></i></div></td>`;
+      $("media").appendChild(row);
+      const pre = await api("/api/uploads/presign", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ concert_id: concertId, filename: file.name, mime: file.type || "application/octet-stream", size: file.size }) });
+      await putWithProgress(pre.put_url, file, row.querySelector("i"));
+      await api(`/api/media/${pre.media_id}/complete`, { method: "POST" });
+      log(`încărcat ${file.name}`);
+    }
+    poll();
+  } catch (e) { log("EROARE " + e.message); $("start").disabled = false; }
+};
+
+function placement(m) {
+  if (m.status === "placed") return `<span class="ok">plasat</span> ${m.sync_method || ""}${m.sync_confidence != null ? " · " + m.sync_confidence.toFixed(2) : ""}${m.concert_offset_s != null ? " · la " + m.concert_offset_s.toFixed(1) + " s" : ""}`;
+  if (m.status === "unplaced") return `<span class="warn">neplasat</span> ${m.error || ""}`;
+  if (m.status === "failed") return `<span class="bad">eșuat</span> ${m.error || ""}`;
+  return `<span class="muted">${m.status}…</span>`;
+}
+
+async function poll() {
+  clearTimeout(timer);
+  try {
+    const s = await api(`/dev/concerts/${concertId}/status`);
+    $("songState").innerHTML = s.song_analysed ? `<span class="ok">Piesa analizată</span>${s.bpm ? " · " + s.bpm.toFixed(0) + " BPM" : ""}` : `<span class="muted">Se analizează piesa…</span>`;
+    $("media").innerHTML = s.media.map((m) => `<tr><td>${m.name}</td><td>${m.type}</td><td>${placement(m)}</td><td>${m.windows || ""}</td></tr>`).join("");
+    const busy = s.media.some((m) => ["uploaded", "processing"].includes(m.status));
+    // the aftermovie lays any processed clip or photo on the soundtrack; placement only feeds the statistics
+    const usable = s.media.filter((m) => ["placed", "unplaced"].includes(m.status) && m.windows).length;
+    $("generate").disabled = $("generateShort").disabled = busy || !s.song_analysed || !usable;
+    if (s.renders.length) {
+      $("renders").innerHTML = s.renders.map((r) => {
+        if (r.status === "failed") return `<p><b>${r.kind}</b>: <span class="bad">eșuat</span> · ${r.error || ""}</p>`;
+        if (!r.url) return `<p><b>${r.kind}</b>: <span class="muted">${r.status}… (randarea durează câteva minute)</span></p>`;
+        return `<p><b>${r.kind}</b>: <span class="ok">${r.status}</span> · ${r.width}×${r.height} · ${(r.duration_s || 0).toFixed(0)} s${r.rule_based ? " · regizor: varianta pe reguli" : ""} · <a href="${r.url}" style="color:var(--acc)">descarcă</a></p><video controls src="${r.url}"></video>`;
+      }).join("");
+    } else if (!busy && usable) {
+      $("renders").textContent = `${usable} fișiere procesate. Poți genera aftermovie-ul.`;
+    }
+    const rendering = s.renders.some((r) => ["queued", "rendering"].includes(r.status));
+    if (busy || !s.song_analysed || rendering) timer = setTimeout(poll, 2000);
+  } catch (e) { log("EROARE " + e.message); timer = setTimeout(poll, 4000); }
+}
+
+async function generate(button, variant) {
+  button.disabled = true;
+  try {
+    const out = await api(`/api/concerts/${concertId}/outputs`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ kinds: ["aftermovie"], variant }) });
+    log(`aftermovie (${variant}) în coadă · ` + JSON.stringify(out.renders));
+    poll();
+  } catch (e) { log("EROARE " + e.message); button.disabled = false; }
+}
+$("generate").onclick = () => generate($("generate"), "default");
+$("generateShort").onclick = () => generate($("generateShort"), "short");
+</script>
+</body>
+</html>

@@ -21,6 +21,7 @@ TEASER_S = 12.0  # 15 s teaser = 12 s of the moment + a 3 s end card (§5.3)
 TEASER_MIN_SOURCES = 3
 AFTERMOVIE_RANGE_S = (150.0, 210.0)
 AFTERMOVIE_TARGET_S = 180.0
+SHORT_S = 15.0  # the short aftermovie (story): a quick tour of all the material on the song's hook
 
 
 def fan_frames(song: SongTimeline, media: list[Media]) -> list[tuple[float, float, float]]:
@@ -174,6 +175,18 @@ def teaser_segment(song: SongTimeline, peak: ReactionBin) -> Segment:
     lo = downs[-1] if downs else lo
     hi = min(song.duration_s, lo + TEASER_S)
     return Segment(song.song_id, lo, hi, peak.reaction or 0.0)
+
+
+def short_segment(song: SongTimeline, length_s: float = SHORT_S) -> Segment:
+    """`length_s` of the soundtrack from its first chorus (the hook), from a downbeat at or before it; from the start
+    when no chorus is known. The end snaps to the beat closest to `length_s` later."""
+    chorus = next((s.start for s in song.sections if s.label == "chorus"), 0.0)
+    if chorus + length_s > song.duration_s:
+        chorus = max(0.0, song.duration_s - length_s)
+    start = max([d for d in song.downbeats if d <= chorus + 1e-6] or [0.0])
+    ends = [b for b in song.beats if b > start] or [start + length_s]
+    end = min(ends, key=lambda b: abs(b - (start + length_s)))
+    return Segment(song.song_id, start, min(end, song.duration_s), 0.0)
 
 
 def aftermovie_segment(song: SongTimeline) -> Segment:

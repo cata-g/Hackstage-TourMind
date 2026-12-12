@@ -60,15 +60,22 @@ def test_the_answer_may_come_in_any_slot_order(ana):
 
 
 # ---- retry with the errors as feedback ---------------------------------------------------------------------
-def test_a_rejected_answer_is_retried_once_with_the_errors_and_then_accepted(ana):
+def test_a_rule_break_is_repaired_in_code_without_a_second_call(ana):
+    """director_v2: bookkeeping breaks (here a missing slot, V1) are fixed in code; the model's other picks stay."""
     inp, people = ana
     llm = FakeLLM(break_v1(inp), good_answer(inp))
     result = direct(inp, llm, participants=people)
-    assert (result.fallback_used, result.attempts) == (False, 2)
-    assert len(llm.calls) == 2
-    assert "V1" not in llm.prompts[0] and "Răspunsul anterior a fost respins" in llm.prompts[1]
-    assert "V1 (slotul 19)" in llm.prompts[1]  # the slot concerned goes back to the model
-    assert [e[0].startswith("V1") for e in result.errors] == [True]
+    assert (result.fallback_used, result.attempts, len(llm.calls)) == (False, 1, 1)
+    assert result.report.ok and any(e.startswith("V1 (slotul 19)") for e in result.repaired)
+    assert result.output["assignments"][:19] == break_v1(inp)["assignments"]
+
+
+def test_a_schema_break_is_retried_once_with_the_errors_and_then_accepted(ana):
+    inp, people = ana
+    llm = FakeLLM({"assignments": [{"slot": 0, "cand": "x"}]}, good_answer(inp))  # no effect: not the schema
+    result = direct(inp, llm, participants=people)
+    assert (result.fallback_used, result.attempts, len(llm.calls)) == (False, 2, 2)
+    assert "Răspunsul anterior a fost respins" not in llm.prompts[0] and "Răspunsul anterior a fost respins" in llm.prompts[1]
 
 
 def test_warnings_do_not_make_the_model_retry(ana):
@@ -91,9 +98,10 @@ def test_tc_tmm_13_invalid_twice_means_one_retry_then_the_rule_based_variant(ana
     assert result.report.to_json()["ok"] is True
 
 
-def test_tc_tmm_13_a_valid_json_that_breaks_the_rules_twice_also_falls_back(ana):
+def test_tc_tmm_13_a_schema_break_twice_also_falls_back(ana):
     inp, people = ana
-    llm = FakeLLM(break_v1(inp), break_v1(inp))
+    wrong = {"assignments": [{"slot": 0, "cand": "x"}]}
+    llm = FakeLLM(wrong, wrong)
     result = direct(inp, llm, participants=people)
     assert (result.fallback_used, result.attempts, len(llm.calls)) == (True, 2, 2)
     assert result.report.ok and len(result.output["assignments"]) == 20

@@ -56,12 +56,35 @@ def test_pro_unplaced_photo_reaches_the_soundtrack_slots_but_not_the_live_ones()
     assert ids(gather([pro], slot=SOUND_SLOT, mode="tour", output="teaser", variant="long")) == {"pro"}
 
 
-def test_only_unplaced_pro_photos_may_skip_the_placement():
+def test_the_aftermovie_takes_unplaced_media_live_sound_results_do_not():
+    """Product decision (12.12): the aftermovie lays any clip or photo on its soundtrack, muted; placement on a song of
+    the concert only feeds the statistics. Live-sound results still need it (picture and sound from the same moment)."""
     fan_photo = photo("fanphoto", "ana", 0, status="unplaced")
     unplaced_clip = clip("c", "ana", 50, 80)
     unplaced_clip = unplaced_clip.__class__(**{**unplaced_clip.__dict__, "status": "unplaced"})
-    assert not is_eligible(fan_photo, mode="tour", output="aftermovie")
-    assert not is_eligible(unplaced_clip, mode="tour", output="aftermovie")
+    assert is_eligible(fan_photo, mode="tour", output="aftermovie")
+    assert is_eligible(unplaced_clip, mode="tour", output="aftermovie")
+    assert not is_eligible(unplaced_clip, mode="tour", output="teaser")
+    assert not is_eligible(unplaced_clip, mode="fan", output="personal_clip", fan_id="ana")
+    failed = unplaced_clip.__class__(**{**unplaced_clip.__dict__, "status": "failed"})
+    no_consent = unplaced_clip.__class__(**{**unplaced_clip.__dict__, "consent_promo": False})
+    assert not is_eligible(failed, mode="tour", output="aftermovie")
+    assert not is_eligible(no_consent, mode="tour", output="aftermovie")  # consent still gates official results
+
+
+def test_aftermovie_spreads_first_choices_over_every_clip():
+    """Homogeneous aftermovie: with 3 equally good clips and 6 slots, each clip is a first choice twice, and a clip that
+    comes back shows another stretch of itself."""
+    slots = [Slot(i, "verse", 4, 2.0 * i, 2.0 * i + 2.0, None) for i in range(6)]
+    media = [clip(name, "ana", 0, 40) for name in ("a", "b", "c")]
+    got = gather_candidates(media, slots, BINS, mode="tour", output="aftermovie")
+    firsts = [got.candidates[str(s.slot)][0]["media"] for s in slots]
+    assert sorted(firsts) == ["a", "a", "b", "b", "c", "c"]
+    starts = {}
+    for s in slots:
+        ref = got.refs[got.candidates[str(s.slot)][0]["cand"]]
+        starts.setdefault(ref.media_id, []).append(ref.src_in_s)
+    assert all(len(set(v)) == len(v) for v in starts.values())  # never the same stretch twice
 
 
 def test_live_sound_needs_a_clip_that_covers_the_whole_slot():

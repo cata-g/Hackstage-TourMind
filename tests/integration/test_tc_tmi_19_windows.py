@@ -42,14 +42,18 @@ def test_tc_tmi_19_placed_clip_windows(db_url, concert_env):
         assert quality == pytest.approx(0.5 * (1 - blur) + 0.3 * (1 - shake) + 0.2 * exposure, abs=0.001)
 
 
-def test_unplaced_clip_gets_no_windows(db_url, concert_env):
+def test_unplaced_clip_gets_windows_without_a_concert_moment(db_url, concert_env):
+    """Product decision (12.12): the aftermovie uses clips of any song, so unplaced clips get quality windows too;
+    with no place on the concert axis they have no `concert_t0` and never count in the reactions."""
     unrelated = make_clip(make_song(seed=99, duration_s=60.0), 10.0, 9.0, seed=5)
     data = _mux_video_with_audio(concert_env["tmp"] / "w2.mp4", unrelated, duration_s=9.0)
     media = _upload_and_ingest(db_url, concert_env["mc"], concert_id=concert_env["concert"], data=data,
                                ext=".mp4", filename="w2.mp4")
     assert media["status"] == "unplaced"
     rows, analyzed_at = _windows(db_url, media["id"])
-    assert rows == [] and analyzed_at is None
+    assert rows and analyzed_at is not None
+    assert all(concert_t0 is None and song_id is None for _, _, concert_t0, song_id, *_ in rows)
+    assert all(row[7] is not None for row in rows)  # quality
 
 
 def test_photo_gets_one_window_without_shake(db_url, concert_env):

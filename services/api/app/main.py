@@ -27,6 +27,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     for router in ALL_ROUTERS:
         app.include_router(router, prefix="/api")
+    if settings.dev_tools:
+        from .routers import dev
+        app.include_router(dev.router)
 
     @app.get("/api/health", tags=["health"])
     def health() -> dict:

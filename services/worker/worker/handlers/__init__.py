@@ -7,4 +7,4 @@ Example (added by the issue that owns the job kind):
     @register("analyze_song")
     def analyze_song(job: Job) -> None: ...
 """
-from . import media, radar, reactions, reports, rider, songs  # noqa: F401
+from . import media, montage, radar, reactions, reports, rider, songs  # noqa: F401

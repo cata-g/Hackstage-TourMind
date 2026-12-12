@@ -277,6 +277,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/concerts/{concert_id}/outputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Outputs
+         * @description Official results (11 §3, TMM-10, TMM-11): one `queued` render per kind, then `montage_tour`.
+         */
+        post: operations["generate_outputs_api_concerts__concert_id__outputs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/concerts/{concert_id}/ingest": {
         parameters: {
             query?: never;
@@ -727,6 +747,19 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** OutputsIn */
+        OutputsIn: {
+            /** Kinds */
+            kinds: ("aftermovie" | "teaser")[];
+            /** Target Concert Id */
+            target_concert_id?: string | null;
+            /**
+             * Variant
+             * @default default
+             * @enum {string}
+             */
+            variant: "default" | "short";
         };
         /** PerformedIn */
         PerformedIn: {
@@ -1240,6 +1273,41 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_outputs_api_concerts__concert_id__outputs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutputsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -8,6 +8,7 @@ points for the next issues (nothing is implemented here):
 from __future__ import annotations
 
 import json
+import math
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -17,8 +18,9 @@ from jsonschema.validators import validator_for
 from langgraph.graph import END, START, StateGraph
 
 from montage import segment as seg
-from montage.candidates import CandidateRef, gather_candidates
+from montage.candidates import CandidateRef, gather_candidates, is_eligible
 from montage.context import Context, load_context
+from montage.slots import build_even_slots
 from montage.slots import build_slots as make_slots
 from montage.types import LIVE_OUTPUTS, Segment, Slot, SongTimeline
 
@@ -34,6 +36,20 @@ RULES = {
     "aftermovie": {"max_uses_per_media": 2, "photo_share_max": 0.3},
 }
 MODES = {"personal_clip": "fan", "teaser": "tour", "aftermovie": "tour"}
+
+
+# the short aftermovie: a 15 s story (9:16) that shows every file once
+SHORT_TARGET = {"width": 1080, "height": 1920, "fps": 30, "min_duration_s": 10, "max_duration_s": 20}
+
+
+def target_for(kind: str, variant: str = "default") -> dict:
+    """The result size; RENDER_SCALE (e.g. 0.6667 → 720p) makes faster previews on a laptop, the default is full size."""
+    target = dict(SHORT_TARGET if (kind, variant) == ("aftermovie", "short") else TARGETS[kind])
+    scale = float(os.environ.get("RENDER_SCALE") or 1)
+    if scale != 1:
+        for k in ("width", "height"):
+            target[k] = max(2, 2 * round(target[k] * scale / 2))  # H.264 4:2:0 needs even sizes
+    return target
 
 
 class NoMaterial(Exception):
@@ -84,7 +100,7 @@ def build_graph(conn, mc):
 
     def n_load_context(state: MontageState) -> dict:
         return {"ctx": load_context(conn, mc, state["concert_id"]), "mode": MODES[state["kind"]],
-                "target": dict(TARGETS[state["kind"]])}
+                "target": target_for(state["kind"], state.get("variant", "default"))}
 
     def n_select_segment(state: MontageState) -> dict:
         ctx, kind = state["ctx"], state["kind"]
@@ -107,7 +123,8 @@ def build_graph(conn, mc):
             song = ctx.songs.get(ctx.aftermovie_song_id or "")
             if song is None:
                 raise NoMaterial("no_soundtrack: the tour has no aftermovie song")
-            return {"song": song, "segment": seg.aftermovie_segment(song)}
+            short = state.get("variant") == "short"
+            return {"song": song, "segment": seg.short_segment(song) if short else seg.aftermovie_segment(song)}
         raise ValueError(f"unsupported kind {kind!r}")
 
     def n_plan_audio(state: MontageState) -> dict:
@@ -118,7 +135,11 @@ def build_graph(conn, mc):
                                "stub": True}}
 
     def n_build_slots(state: MontageState) -> dict:
-        slots = make_slots(state["song"], state["segment"], live=state["kind"] in LIVE_OUTPUTS)
+        if (state["kind"], state.get("variant")) == ("aftermovie", "short"):
+            usable = [m for m in state["ctx"].media if is_eligible(m, mode=state["mode"], output="aftermovie")]
+            slots = build_even_slots(state["song"], state["segment"], len(usable))
+        else:
+            slots = make_slots(state["song"], state["segment"], live=state["kind"] in LIVE_OUTPUTS)
         if not slots:
             raise NoMaterial("no_slots: the segment holds no bar")
         return {"slots": slots}
@@ -130,6 +151,13 @@ def build_graph(conn, mc):
         if not got.candidates:
             raise NoMaterial("no_candidates: no frame passes the filters for any slot")
         rules = dict(RULES[kind])
+        if (kind, state.get("variant")) == ("aftermovie", "short"):
+            rules.update(max_uses_per_media=1, photo_share_max=1.0)  # every file once, photos included
+        elif kind == "aftermovie":
+            # few files must still fill the whole soundtrack: each one may come back as often as an even spread needs
+            distinct = {c["media"] for cands in got.candidates.values() for c in cands}
+            even = math.ceil(len(state["slots"]) / max(1, len(distinct))) + 1
+            rules["max_uses_per_media"] = max(rules["max_uses_per_media"], even)
         if kind == "personal_clip":
             rules["own_share_min"] = seg.own_share_min(state["segment"])
         audio = state["audio_plan"]

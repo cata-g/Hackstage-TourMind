@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Mapping
 
-from montage.validate import Report, covered_slots, shots_of, validate
+from montage.validate import Report, allowed_effects, covered_slots, shots_of, validate
 
 SAME_MEDIA_PENALTY = 0.3
 SAME_SHOT_PENALTY = 0.1
@@ -73,10 +73,17 @@ class _Plan:
         self.cands = {slot: by_slot[str(slot)] for slot in self.slots}
         self.base = {slot: [score(c, self.section[slot], self.mode) for c in self.cands[slot]] for slot in self.slots}
         self.choice: dict[int, int] = {}
+        self.effects: dict[int, str] = {}  # the model's effects, kept while its choice in that slot stands
 
     def output(self) -> dict:
-        return {"assignments": [{"slot": s, "cand": self.cands[s][self.choice[s]]["cand"],
-                                 "effect": _effect(self.cands[s][self.choice[s]])} for s in self.slots]}
+        out = []
+        for s in self.slots:
+            cand = self.cands[s][self.choice[s]]
+            effect = self.effects.get(s)
+            if effect not in allowed_effects(cand["type"], self.section[s]):
+                effect = _effect(cand)
+            out.append({"slot": s, "cand": cand["cand"], "effect": effect})
+        return {"assignments": out}
 
     def current(self, slot: int) -> dict:
         return self.cands[slot][self.choice[slot]]
@@ -126,6 +133,7 @@ def _swap(plan: _Plan, slot: int, new: int) -> bool:
     if new == plan.choice[slot]:
         return False
     plan.choice[slot] = new
+    plan.effects.pop(slot, None)
     return True
 
 
@@ -219,11 +227,7 @@ def _repair_v6(plan: _Plan) -> bool:
     return False
 
 
-def rule_based(director_input: dict, *, participants: Mapping[str, str] | None = None) -> tuple[dict, Report]:
-    """The director's output (same shape as the LLM's) and its validation report. If a rule cannot be met with the
-    candidates given, the report says so: the montage is still made, the tour manager sees the reason."""
-    plan = _Plan(director_input)
-    _viterbi(plan)
+def _repair(plan: _Plan, participants: Mapping[str, str] | None) -> None:
     for _ in range(MAX_REPAIR_STEPS_PER_SLOT * len(plan.slots) + 20):
         report = _blocking(plan, participants)
         fixed = False
@@ -243,6 +247,44 @@ def rule_based(director_input: dict, *, participants: Mapping[str, str] | None =
                 break
         if not fixed:
             break
+
+
+def rule_based(director_input: dict, *, participants: Mapping[str, str] | None = None) -> tuple[dict, Report]:
+    """The director's output (same shape as the LLM's) and its validation report. If a rule cannot be met with the
+    candidates given, the report says so: the montage is still made, the tour manager sees the reason."""
+    plan = _Plan(director_input)
+    _viterbi(plan)
+    _repair(plan, participants)
     out = plan.output()
     out["notes"] = "Montaj pe reguli (fără model): cele mai bune cadre pe slot, fără repetări vecine."
     return out, validate(director_input, out, participants=participants)
+
+
+def repair_answer(director_input: dict, answer: dict, *, participants: Mapping[str, str] | None = None) -> dict:
+    """The model's answer with its bookkeeping mistakes fixed, its creative choices kept: a candidate taken from
+    another slot becomes the same media's candidate in this slot (else the slot's best), a missing slot gets its best
+    candidate, a forbidden effect the default one; then the same V3-V6 repairs as the rule-based variant."""
+    plan = _Plan(director_input)
+    by_media = {s: {c["media"]: j for j, c in reversed(list(enumerate(plan.cands[s])))} for s in plan.slots}
+    by_cand = {c["cand"]: c for s in plan.slots for c in plan.cands[s]}
+    given: dict[int, dict] = {}
+    for a in answer.get("assignments") or []:
+        if isinstance(a, dict) and a.get("slot") in plan.cands and a["slot"] not in given:
+            given[a["slot"]] = a
+    for s in plan.slots:
+        a = given.get(s)
+        j = None
+        if a is not None:
+            j = next((k for k, c in enumerate(plan.cands[s]) if c["cand"] == a.get("cand")), None)
+            if j is None and a.get("cand") in by_cand:
+                j = by_media[s].get(by_cand[a["cand"]]["media"])
+        if j is None:
+            j = max(range(len(plan.cands[s])), key=lambda k: (plan.base[s][k], -k))
+        else:
+            plan.effects[s] = a.get("effect")
+        plan.choice[s] = j
+    _repair(plan, participants)
+    out = plan.output()
+    if answer.get("notes"):
+        out["notes"] = answer["notes"]
+    return out

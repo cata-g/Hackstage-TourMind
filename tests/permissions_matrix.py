@@ -87,7 +87,7 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         route_template="/api/concerts/{concert_id}/outputs",
         allowed_roles=frozenset({"tour_manager"}),
         build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/outputs",
-        body={"kind": "aftermovie"},
+        body={"kinds": ["aftermovie"]},
     ),
     MatrixRow(
         action="memory_performed_write",

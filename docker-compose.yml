@@ -15,6 +15,8 @@ x-app-env: &app-env
     MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-tourmind-secret}
     SMTP_HOST: mailpit
     SMTP_PORT: "1025"
+    DEV_TOOLS: ${DEV_TOOLS:-0}  # 1 = /dev test page on the API (local only)
+    RENDER_SCALE: ${RENDER_SCALE:-1}  # 0.6667 = 720p previews (faster renders on a laptop)
 
 services:
   postgres:
@@ -99,6 +101,8 @@ services:
       additional_contexts: *shared-contexts
     <<: *app-env
     volumes: [llmcache:/var/lib/tourmind/llm-cache]
+    deploy:
+      replicas: ${WORKER_REPLICAS:-3}  # jobs are claimed with SKIP LOCKED: uploads are processed in parallel
     depends_on:
       migrate: { condition: service_completed_successfully }
       minio-init: { condition: service_completed_successfully }
@@ -107,6 +111,8 @@ services:
     build: services/video
     <<: *app-env
     ports: ["3100:3100"]
+    # Chrome Headless Shell (~100 MB) is downloaded on the first render; the volume keeps it across rebuilds
+    volumes: [remotioncache:/app/node_modules/.remotion]
     depends_on:
       minio-init: { condition: service_completed_successfully }
     healthcheck:
@@ -128,3 +134,4 @@ volumes:
   pgdata:
   miniodata:
   llmcache:
+  remotioncache:
