@@ -129,6 +129,14 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-brasov']}/budget",
     ),
     MatrixRow(
+        action="concert_uploads_patch",
+        method="PATCH",
+        route_template="/api/concerts/{concert_id}",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}",
+        body={"uploads_open": True},
+    ),
+    MatrixRow(
         action="reactions_read",
         method="GET",
         route_template="/api/concerts/{concert_id}/reactions",

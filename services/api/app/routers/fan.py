@@ -82,7 +82,7 @@ async def get_fan(fan_token: str, request: Request, fan: Fan = Depends(require_f
     code, cdate, uploads_open, city, venue, tour, artist = await ccur.fetchone()
     mcur = await conn.execute(
         "SELECT id, type, status, error, original_filename, song_id, concert_offset_s, created_at"
-        " FROM media WHERE fan_id = %s ORDER BY created_at", (fan.id,))
+        " FROM media WHERE fan_id = %s AND NOT coalesce(meta ? 'upload_pending', false) ORDER BY created_at", (fan.id,))
     media = [{"id": str(r[0]), "type": r[1], "status": r[2], "error": r[3], "original_filename": r[4],
               "song_id": str(r[5]) if r[5] else None,
               "concert_offset_s": float(r[6]) if r[6] is not None else None, "created_at": r[7].isoformat()}
