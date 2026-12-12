@@ -7,6 +7,8 @@ points for the next issues (nothing is implemented here):
 """
 from __future__ import annotations
 
+import math
+
 import json
 import os
 from functools import lru_cache
@@ -130,6 +132,11 @@ def build_graph(conn, mc):
         if not got.candidates:
             raise NoMaterial("no_candidates: no frame passes the filters for any slot")
         rules = dict(RULES[kind])
+        if kind == "aftermovie":
+            # few files must still fill the whole soundtrack: each one may come back as often as an even spread needs
+            distinct = {c["media"] for cands in got.candidates.values() for c in cands}
+            even = math.ceil(len(state["slots"]) / max(1, len(distinct))) + 1
+            rules["max_uses_per_media"] = max(rules["max_uses_per_media"], even)
         if kind == "personal_clip":
             rules["own_share_min"] = seg.own_share_min(state["segment"])
         audio = state["audio_plan"]

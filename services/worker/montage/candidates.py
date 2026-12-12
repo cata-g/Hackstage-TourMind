@@ -15,6 +15,7 @@ from montage.types import LIVE_OUTPUTS, STAGE_SHOTS, Media, ReactionBin, Slot
 
 MIN_SYNC_PHOTO = 0.5
 TOP_N = 5
+SPREAD_PENALTY = 0.25  # per earlier first choice: larger than any quality gap worth keeping a clip on repeat
 EPS = 0.05  # tolerance when checking that a clip covers a whole slot (frame rounding)
 # pro photos may be unplaced only where the exact moment does not matter (11 §6)
 PRO_UNPLACED_OUTPUTS = frozenset({"aftermovie", "carousel"})
@@ -59,12 +60,21 @@ def is_own(m: Media, mode: str, fan_id: str | None) -> bool:
     return mode == "fan" and fan_id is not None and m.fan_id == fan_id
 
 
+def is_soundtrack(output: str, variant: str = "default") -> bool:
+    """Results on their own soundtrack (aftermovie, long teaser, carousel): the concert moment does not matter."""
+    return output not in LIVE_OUTPUTS or (output == "teaser" and variant == "long")
+
+
 def is_eligible(m: Media, *, mode: str, output: str, fan_id: str | None = None, variant: str = "default") -> bool:
     """The mandatory filters that do not depend on the slot."""
     if m.hidden:
         return False
     if not (m.consent_promo or is_own(m, mode, fan_id)):  # tour: consent only; fan: own, or others' with consent
         return False
+    if is_soundtrack(output, variant):
+        # the picture is laid on the soundtrack's beats and the clips are muted, so any processed clip or photo fits,
+        # placed on a song of the concert or not (placement only feeds the statistics)
+        return m.type in ("video", "photo") and m.status in ("placed", "unplaced")
     if m.type == "video":
         return m.status == "placed" and m.sync_confidence is not None and m.sync_confidence >= MIN_SYNC_VIDEO
     if m.type != "photo":
@@ -109,8 +119,8 @@ def _live_photo(m: Media, slot: Slot):
     return m.windows[0].quality, m.windows[0].shot_type, None, m.concert_offset_s
 
 
-def _soundtrack_video(m: Media, slot: Slot):
-    """Any continuous stretch of a placed clip at least as long as the slot; the best-quality stretch wins."""
+def _soundtrack_video(m: Media, slot: Slot, used: list[tuple[float, float]] | None = None):
+    """Any continuous stretch of a clip at least as long as the slot; the best-quality stretch not yet used wins."""
     if m.duration_s is None or m.duration_s < slot.duration_s - EPS:
         return None
     ws = sorted((w for w in m.windows if w.quality is not None), key=lambda w: w.t0)
@@ -118,16 +128,20 @@ def _soundtrack_video(m: Media, slot: Slot):
         return None
     step = max(1e-6, mean(w.t1 - w.t0 for w in ws))
     need = max(1, math.ceil(slot.duration_s / step - 1e-6))
-    best = None
+    best = fresh = None
     for i in range(len(ws) - need + 1):
         chunk = ws[i:i + need]
         if chunk[-1].t1 - chunk[0].t0 < slot.duration_s - EPS:
             continue
         q = mean(w.quality for w in chunk)
+        moment = None if m.concert_offset_s is None else m.concert_offset_s + chunk[0].t0
+        hit = (q, _shot(chunk), chunk[0].t0, moment)
         if best is None or q > best[0]:
-            moment = None if m.concert_offset_s is None else m.concert_offset_s + chunk[0].t0
-            best = (q, _shot(chunk), chunk[0].t0, moment)
-    return best
+            best = hit
+        overlaps = any(chunk[0].t0 < b and chunk[-1].t1 > a for a, b in used or ())
+        if not overlaps and (fresh is None or q > fresh[0]):
+            fresh = hit
+    return fresh or best  # every stretch used already: repeat the best one
 
 
 def _soundtrack_photo(m: Media, slot: Slot):
@@ -147,9 +161,13 @@ def score(*, quality: float, reaction: float | None, section: str, shot: str | N
 
 def gather_candidates(media: list[Media], slots: list[Slot], bins: list[ReactionBin], *, mode: str, output: str,
                       fan_id: str | None = None, variant: str = "default") -> Gathered:
-    # the long teaser (P1) runs on the studio soundtrack like the aftermovie (11 §9): any placed window will do
-    live = output in LIVE_OUTPUTS and not (output == "teaser" and variant == "long")
+    # the long teaser (P1) runs on the studio soundtrack like the aftermovie (11 §9)
+    live = not is_soundtrack(output, variant)
     by_t = {b.t: b.reaction for b in bins}
+    # soundtrack results are spread homogeneously: each slot prefers the media used least so far as a first choice,
+    # and a reused clip contributes another stretch
+    uses: Counter = Counter()
+    stretches: dict[str, list[tuple[float, float]]] = {}
 
     def reaction_at(t: float | None) -> float | None:
         return None if t is None else by_t.get((t // REACTION_WINDOW_S) * REACTION_WINDOW_S)
@@ -164,7 +182,7 @@ def gather_candidates(media: list[Media], slots: list[Slot], bins: list[Reaction
         for m in pool:
             probe = (_live_video if m.type == "video" else _live_photo) if live else \
                     (_soundtrack_video if m.type == "video" else _soundtrack_photo)
-            hit = probe(m, slot)
+            hit = probe(m, slot, stretches.get(m.media_id)) if probe is _soundtrack_video else probe(m, slot)
             if hit is None or hit[0] < MIN_QUALITY:
                 continue
             quality, shot, src_in, moment = hit
@@ -173,10 +191,17 @@ def gather_candidates(media: list[Media], slots: list[Slot], bins: list[Reaction
             own = is_own(m, mode, fan_id)
             found.append((score(quality=quality, reaction=reaction, section=slot.section, shot=shot, source=m.source,
                                 own=own), m, quality, shot, reaction, own, src_in, moment))
+        if not live:
+            found = [(f[0] - SPREAD_PENALTY * uses[f[1].media_id], *f[1:]) for f in found]
         found.sort(key=lambda f: (-f[0], f[1].media_id))
         if not found:
             uncovered.append(slot.slot)
             continue
+        if not live:
+            first = found[0]
+            uses[first[1].media_id] += 1
+            if first[1].type == "video" and first[6] is not None:
+                stretches.setdefault(first[1].media_id, []).append((first[6], first[6] + slot.duration_s))
         out = []
         for _, m, quality, shot, reaction, own, src_in, moment in found[:TOP_N]:
             counter += 1

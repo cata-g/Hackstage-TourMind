@@ -296,11 +296,12 @@ def ingest_media(job: Job) -> None:
                     performed=performed, tmp_dir=tmp_dir,
                 )
 
-                # 10 §9: placed media, and pro photos even when unplaced, get 2 s window signals
+                # every processed file gets 2 s window signals: the aftermovie uses unplaced media too (it runs on its
+                # own soundtrack, so the concert moment does not matter); reactions still count placed media only
                 raw_windows: list = []
                 sections: list = []
                 signals_error: str | None = None
-                if outcome.status == "placed" or (res.media_type == "photo" and source == "pro"):
+                if outcome.status in ("placed", "unplaced"):
                     try:
                         raw_windows, sections = windows.analyze(res, raw_path, outcome, mc=mc, conn=conn,
                                                                 tmp_dir=tmp_dir)

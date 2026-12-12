@@ -114,9 +114,36 @@ def concert(db_url, tmp_path_factory):
                 (media, concert, fan, key, hashlib.sha256(data).hexdigest(), len(data), path.name))
             jobs.enqueue(conn, "ingest_media", {"media_id": str(media)}, concert_id=concert)
             assert jobs.run_once(conn, {"ingest_media": ingest_media})
+        # the real use case: most footage is from other songs (no studio version uploaded: unplaced) and photos have
+        # no capture time (downloaded, sent over WhatsApp): the aftermovie must still use them all
+        other_song = make_song(seed=77, duration_s=90.0)
+        extra = []
+        for i in range(4):
+            path = tmp / f"other{i}.mp4"
+            extra.append((path.name, _video(path, make_clip(other_song, 10.0 + 15 * i, 14.0, seed=200 + i), 14.0,
+                                            str(200 + 20 * i)), "video/mp4", ".mp4"))
+        from PIL import Image
+        for i in range(3):
+            buf = io.BytesIO()
+            Image.new("RGB", (800, 600), (40 + 60 * i, 90, 160)).save(buf, format="JPEG")  # no EXIF date
+            extra.append((f"whatsapp{i}.jpg", buf.getvalue(), "image/jpeg", ".jpg"))
+        for name, data, mime, ext in extra:
+            media = uuid.uuid4()
+            key = keys.media_raw_key(concert, media, ext)
+            mc.put_object("raw", key, io.BytesIO(data), length=len(data))
+            conn.execute(
+                "INSERT INTO media (id, concert_id, source, type, storage_key, sha256, mime, size_bytes,"
+                " original_filename, status, consent_promo) VALUES (%s, %s, 'team', %s, %s, %s, %s, %s, %s,"
+                " 'uploaded', true)", (media, concert, "photo" if ext == ".jpg" else "video", key,
+                                       hashlib.sha256(data).hexdigest(), mime, len(data), name))
+            jobs.enqueue(conn, "ingest_media", {"media_id": str(media)}, concert_id=concert)
+            assert jobs.run_once(conn, {"ingest_media": ingest_media})
         placed = conn.execute("SELECT count(*) FROM media WHERE concert_id = %s AND status = 'placed'"
                               " AND sync_confidence >= 0.6", (concert,)).fetchone()[0]
-    yield {"concert": str(concert), "next": str(nxt), "tour": str(tour), "songs": songs, "mc": mc, "placed": placed}
+        unplaced = {str(r[0]) for r in conn.execute(
+            "SELECT id FROM media WHERE concert_id = %s AND status = 'unplaced'", (concert,))}
+    yield {"concert": str(concert), "next": str(nxt), "tour": str(tour), "songs": songs, "mc": mc, "placed": placed,
+           "unplaced": unplaced}
     patch.undo()
 
 
@@ -164,7 +191,12 @@ def test_tc_tmm_19_20_official_results_render_stub(db_url, concert, monkeypatch,
     assert (status, error, w, h) == ("draft", None, 1920, 1080)  # 11 §12: official results wait for approval
     assert 150 <= float(dur) <= 210 and edl["audio"]["source"] == "soundtrack"
     assert fallback is True  # no API key in tests: the rule-based variant directed it
-    assert edl["shots"]  # V5 (>= min(8, participants) distinct clips) is not enforced yet: lowest priority
+    used = {s["media_id"] for s in edl["shots"]}
+    assert len(concert["unplaced"]) == 7  # the 4 clips of other songs and the 3 photos without a date
+    assert used & concert["unplaced"], "unplaced clips and photos must reach the aftermovie"
+    assert any(s["kind"] == "photo" for s in edl["shots"])
+    print(f"aftermovie: {len(edl['shots'])} shots from {len(used)} distinct files"
+          f" ({len(used & concert['unplaced'])} unplaced)")
     props = next(c["props"] for c in calls if c["props"]["width"] == 1920)
     assert props["audio"]["duration_s"] == pytest.approx(float(dur))
     assert all(s["src_key"].startswith("renders/") for s in props["shots"] if s["kind"] == "video")
