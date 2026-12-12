@@ -780,6 +780,107 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}/rider-audits:
+    post:
+      tags:
+      - rider
+      summary: Start Audit
+      description: 'Starts `rider_audit` (21 §5.2) for the concert: the rider against
+        the venue''s sheet.'
+      operationId: start_audit_api_concerts__concert_id__rider_audits_post
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: '#/components/schemas/AuditIn'
+              - type: 'null'
+              title: Body
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Start Audit Api Concerts  Concert Id  Rider Audits
+                  Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    get:
+      tags:
+      - rider
+      summary: List Audits
+      description: The audits of the concert, newest first (the page opens the newest).
+      operationId: list_audits_api_concerts__concert_id__rider_audits_get
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response List Audits Api Concerts  Concert Id  Rider Audits
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/rider-audits/{audit_id}:
+    get:
+      tags:
+      - rider
+      summary: Get Audit
+      description: 'The checks (red first), the totals and the stage plot (21 §8);
+        the email comes with #37.'
+      operationId: get_audit_api_rider_audits__audit_id__get
+      parameters:
+      - name: audit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Audit Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Get Audit Api Rider Audits  Audit Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/tours/{tour_id}/ticket-sales:
     post:
       tags:
@@ -1075,6 +1176,23 @@ components:
       - email
       - role
       title: AddMemberIn
+    AuditIn:
+      properties:
+        rider_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Rider Id
+        venue_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Venue Id
+      additionalProperties: false
+      type: object
+      title: AuditIn
     Body_upload_reference_api_songs__song_id__reference_post:
       properties:
         file:
