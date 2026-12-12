@@ -200,3 +200,19 @@ def test_tc_tr_18_no_played_concert_setlist_inactive(db_url, world):
         conn.rollback()
     assert state["setlist"]["status"] == "inactive" and state["setlist"]["message"] == "Primul concert nu are încă date"
     assert "setlist" not in state["approval_ids"] and "post" in state["approval_ids"]
+
+
+def test_city_panel_has_the_setlist_with_scores_and_the_teaser_preview(api_url, world, tm, proposed):
+    """#46 needs titles, tempo, encore and scores for the setlist card, and a URL to preview the teaser."""
+    panel = tm.get(f"/api/concerts/{world['concerts']['ecou-iasi']}/radar").json()
+    songs = {s["ref"]: s for s in panel["setlist"]}
+    assert [s["position"] for s in panel["setlist"]] == list(range(1, 15))
+    assert songs["liniste"]["title"] == "Liniște" and songs["liniste"]["tempo"] == "slow"
+    assert songs["liniste"]["score"] == pytest.approx(0.29) and songs["liniste"]["n_concerts"] == 1
+    assert songs["acasa"]["is_encore"] and not songs["foc"]["is_encore"]
+    brasov = tm.get(f"/api/concerts/{world['concerts']['ecou-brasov']}/radar").json()
+    post = next(p for p in brasov["proposals"] if p["kind"] == "post")
+    assert post["teaser"]["id"] == str(world["teaser"]) and post["teaser"]["url"].startswith("http")
+    with httpx.Client(base_url=api_url, headers={"x-test-user": str(world["users"]["label"])}) as label:
+        stripped = label.get(f"/api/concerts/{world['concerts']['ecou-brasov']}/radar").json()
+    assert stripped["setlist"][0]["ref"] == "inceput"  # no costs in it, so the label sees it too
