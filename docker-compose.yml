@@ -100,6 +100,8 @@ services:
       additional_contexts: *shared-contexts
     <<: *app-env
     volumes: [llmcache:/var/lib/tourmind/llm-cache]
+    deploy:
+      replicas: ${WORKER_REPLICAS:-3}  # jobs are claimed with SKIP LOCKED: uploads are processed in parallel
     depends_on:
       migrate: { condition: service_completed_successfully }
       minio-init: { condition: service_completed_successfully }
