@@ -1,0 +1,9 @@
+[
+  { "category": "rent", "label": "Chiria Arena Tâmpa (estimare)", "qty": 1, "unit_cost_ron": 20000 },
+  { "category": "crew", "label": "Echipa tehnică, 14 oameni × 2 zile", "qty": 28, "unit_cost_ron": 600 },
+  { "category": "production", "label": "Sunet și lumini suplimentare", "qty": 1, "unit_cost_ron": 15000 },
+  { "category": "transport", "label": "Autocar și camion", "qty": 1, "unit_cost_ron": 6000 },
+  { "category": "accommodation", "label": "14 camere × 1 noapte", "qty": 14, "unit_cost_ron": 300 },
+  { "category": "marketing", "label": "Promovare locală", "qty": 1, "unit_cost_ron": 8000 },
+  { "category": "other", "label": "Diverse", "qty": 1, "unit_cost_ron": 5000 }
+]
