@@ -7,25 +7,34 @@ import json
 from uuid import UUID
 
 import psycopg
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from tourmind_common.events import CHANNEL
+
+from app.db import get_conn
+from app.deps.fan import fan_by_token, not_found
 
 router = APIRouter(tags=["events"])
 
 HEARTBEAT_S = 15
 
 
-def _matches(event: dict, concert_id: UUID | None) -> bool:
+def _matches(event: dict, concert_id: UUID | None, fan_id: str | None = None) -> bool:
+    if fan_id is not None:  # a fan only ever sees events about their own media (01 §4)
+        return event.get("fan_id") == fan_id
     return concert_id is None or event.get("concert_id") == str(concert_id)
 
 
 @router.get("/events")
-async def events(request: Request, concert_id: UUID | None = None, fan_token: str | None = None):
-    # TODO(#15): require a member session. TODO(#16): resolve fan_token to the fan and keep only
-    # events about that fan's own media (`event["fan_id"]`).
+async def events(request: Request, concert_id: UUID | None = None, fan_token: str | None = None,
+                 conn: psycopg.AsyncConnection = Depends(get_conn)):
+    # TODO(#15): require a member session for the unfiltered stream.
+    fan_id = None
     if fan_token is not None:
-        raise HTTPException(501, "fan_token filtering comes with #16")
+        fan = await fan_by_token(conn, fan_token)
+        if fan is None:
+            raise not_found()  # same 404 as every other wrong token: never confirms a token exists
+        fan_id = str(fan.id)
     database_url = request.app.state.settings.database_url
 
     async def stream():
@@ -35,7 +44,7 @@ async def events(request: Request, concert_id: UUID | None = None, fan_token: st
             while not await request.is_disconnected():
                 async for notify in conn.notifies(timeout=HEARTBEAT_S):
                     event = json.loads(notify.payload)
-                    if _matches(event, concert_id):
+                    if _matches(event, concert_id, fan_id):
                         yield f"event: {event.get('type', 'message')}\ndata: {notify.payload}\n\n"
                 yield ": ping\n\n"
 
