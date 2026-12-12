@@ -38,7 +38,7 @@ test:
 	$(PY) -m pytest
 
 migrate:
-	@echo not implemented yet - see issue 2
+	$(PY) scripts/migrate.py
 
 seed:
 	@echo not implemented yet - see issue 14
