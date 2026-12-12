@@ -7,3 +7,4 @@ minio==7.2.15
 jsonschema==4.23.0
 PyYAML==6.0.2
 tzdata==2025.2
+argon2-cffi==25.1.0

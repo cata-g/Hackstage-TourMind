@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 
     demo_password: str = ""
     demo_mode: bool = False
+    session_secret: str = "tourmind-local-session-secret"
+    cookie_secure: bool = True
     today_override: date | None = None
     tz_default: str = "Europe/Bucharest"
     public_web_url: str = "http://localhost:3000"
