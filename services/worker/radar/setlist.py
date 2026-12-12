@@ -13,14 +13,14 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 import psycopg
 from jsonschema.validators import Draft202012Validator
+from llm import LLMClient, check_numbers, retry_then_fallback  # noqa: F401  (LLMClient re-exported)
 from tourmind_common.setlist_rules import MAX_MOVED, Song, Violation, check_rules  # noqa: F401  (re-exported)
 
 log = logging.getLogger("tourmind.radar.setlist")
@@ -43,12 +43,6 @@ def _contracts_dir() -> Path:
 
 def load_schema() -> dict:
     return json.loads((_contracts_dir() / "json" / "setlist_proposal.schema.json").read_text(encoding="utf-8"))
-
-
-class LLMClient(Protocol):
-    """The shared client from #5 (`LLMClient.complete_json`); tests pass a FakeLLM."""
-
-    def complete_json(self, prompt: str, schema: dict, *, prompt_version: str) -> dict: ...
 
 
 # ---------------------------------------------------------------- data
@@ -137,34 +131,13 @@ def expected_changes(planned: list[str], proposed: list[str]) -> dict[str, tuple
     return {r: (planned.index(r) + 1, i + 1) for i, r in enumerate(proposed) if planned.index(r) != i}
 
 
-_NUMBER = re.compile(r"(?<![\w,.])(\d+(?:[.,]\d+)?)(\s*%)?")
-
-
-def numbers_in(text: str) -> list[tuple[str, bool]]:
-    """Numbers as written (Romanian decimal comma), with whether a % follows."""
-    return [(m.group(1), bool(m.group(2))) for m in _NUMBER.finditer(text)]
-
-
 def unknown_numbers(text: str, ctx: SetlistContext) -> list[str]:
-    """Numbers in `text` that are not in the data: scores (at the precision written), positions, counts.
-
-    Local until the shared `check_numbers` of #5 lands.
-    """
-    scores = [s.score for s in ctx.songs if s.score is not None]
-    integers = set(range(1, len(ctx.songs) + 1)) | {s.n_concerts for s in ctx.songs} | {len(ctx.played)}
-    bad = []
-    for raw, pct in numbers_in(text):
-        value = float(raw.replace(",", "."))
-        decimals = len(raw.replace(",", ".").partition(".")[2])
-        if pct:
-            ok = any(round(s * 100, decimals) == value for s in scores)
-        elif decimals == 0:
-            ok = int(value) in integers
-        else:
-            ok = any(round(s, decimals) == value for s in scores)
-        if not ok:
-            bad.append(raw)
-    return bad
+    """Numbers in `text` that are not in the data: scores (at the precision written, also as %), positions, counts."""
+    return check_numbers(text, {
+        "scores": [s.score for s in ctx.songs if s.score is not None],
+        "positions": list(range(1, len(ctx.songs) + 1)),
+        "counts": sorted({s.n_concerts for s in ctx.songs} | {len(ctx.played)}),
+    })
 
 
 def check_proposal(ctx: SetlistContext, proposal: dict, schema: dict | None = None) -> list[Violation]:
@@ -303,26 +276,18 @@ def propose_setlist(ctx: SetlistContext, llm: LLMClient | None, *, max_attempts:
     if not ctx.active:
         return SetlistResult(status="inactive", proposal=None, source=None, message=NO_PLAYED_CONCERT)
     schema = load_schema()
-    result = SetlistResult(status="proposed", proposal=None, source=None)
-    feedback: list[str] | None = None
-    while llm is not None and result.attempts < max_attempts:
-        result.attempts += 1
-        try:
-            raw = llm.complete_json(build_prompt(ctx, feedback), schema, prompt_version=PROMPT_VERSION)
-        except Exception as exc:  # unavailable or timed out: straight to the rule-based variant (20 §6)
-            log.info(json.dumps({"event": "setlist_llm_unavailable", "error": f"{type(exc).__name__}: {exc}"}))
-            result.errors.append([f"LLM indisponibil: {type(exc).__name__}"])
-            break
-        proposal = _normalize(ctx, raw)
-        violations = check_proposal(ctx, proposal, schema) if isinstance(proposal, dict) else \
-            [Violation(0, "răspunsul nu e un obiect JSON")]
-        if not violations:
-            result.proposal, result.source = proposal, "llm"
-            return result
-        feedback = [f"Regula {v.rule}: {v.message}" if v.rule else v.message for v in violations]
-        result.errors.append(feedback)
-    result.proposal, result.source = rule_based(ctx), "rules"
-    return result
+    if llm is None:
+        return SetlistResult(status="proposed", proposal=rule_based(ctx), source="rules")
+
+    def ask(feedback: list[str] | None) -> dict:
+        return _normalize(ctx, llm.complete_json(build_prompt(ctx, feedback), schema, prompt_version=PROMPT_VERSION))
+
+    def validate(proposal: dict) -> list[str]:
+        return [f"Regula {v.rule}: {v.message}" if v.rule else v.message for v in check_proposal(ctx, proposal, schema)]
+
+    outcome = retry_then_fallback(ask, validate, lambda: rule_based(ctx), retries=max_attempts - 1, event="setlist_llm")
+    return SetlistResult(status="proposed", proposal=outcome.value, source="llm" if outcome.from_llm else "rules",
+                         attempts=outcome.attempts, errors=outcome.errors)
 
 
 def setlist_proposal(conn: psycopg.Connection, target_concert_id, llm: LLMClient | None) -> SetlistResult:

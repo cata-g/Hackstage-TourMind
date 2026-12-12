@@ -83,6 +83,7 @@ services:
       additional_contexts: *shared-contexts
     <<: *app-env
     ports: ["8000:8000"]
+    volumes: [llmcache:/var/lib/tourmind/llm-cache]  # DEMO_MODE=1: recorded LLM answers (#5)
     depends_on:
       migrate: { condition: service_completed_successfully }
       minio-init: { condition: service_completed_successfully }
@@ -97,6 +98,7 @@ services:
       context: services/worker
       additional_contexts: *shared-contexts
     <<: *app-env
+    volumes: [llmcache:/var/lib/tourmind/llm-cache]
     depends_on:
       migrate: { condition: service_completed_successfully }
       minio-init: { condition: service_completed_successfully }
@@ -125,3 +127,4 @@ services:
 volumes:
   pgdata:
   miniodata:
+  llmcache:

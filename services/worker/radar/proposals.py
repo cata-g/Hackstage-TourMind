@@ -24,7 +24,9 @@ from psycopg.types.json import Jsonb
 from tourmind_common.events import publish
 
 from . import setlist as setlist_mod
-from .setlist import LLMClient, _contracts_dir
+from llm import LLMClient, check_numbers, retry_then_fallback
+
+from .setlist import _contracts_dir
 
 log = logging.getLogger("tourmind.radar.proposals")
 
@@ -172,9 +174,7 @@ def check_post(ctx: PostContext, proposal: dict, schema: dict | None = None) -> 
         out.append("Hashtag-urile stau în `hashtags`, nu în text.")
     if len(caption) > MAX_CAPTION:
         out.append(f"Textul are {len(caption)} caractere; cel mult {MAX_CAPTION}.")
-    allowed = _allowed_numbers(ctx)
-    bad = [n for n in re.findall(r"\d+(?:[.,]\d+)?", caption)
-           if not (n.isdigit() and int(n) in allowed)]
+    bad = check_numbers(caption, sorted(_allowed_numbers(ctx)))
     if bad:
         out.append(f"Numere care nu sunt în date: {', '.join(bad)}.")
     lowered = caption.lower()
@@ -230,23 +230,17 @@ class PostResult:
 
 def propose_post(ctx: PostContext, llm: LLMClient | None, *, max_attempts: int = 2) -> PostResult:
     schema = load_schema()
-    result = PostResult(proposal=None, source=None, errors=[])
-    feedback = None
-    while llm is not None and result.attempts < max_attempts:
-        result.attempts += 1
-        try:
-            raw = llm.complete_json(build_post_prompt(ctx, feedback), schema, prompt_version=PROMPT_VERSION)
-        except Exception as exc:  # unavailable: straight to the template
-            result.errors.append([f"LLM indisponibil: {type(exc).__name__}"])
-            break
-        proposal = {**raw, **ctx.facts()} if isinstance(raw, dict) else raw
-        feedback = check_post(ctx, proposal, schema) if isinstance(proposal, dict) else ["răspunsul nu e un obiect JSON"]
-        if not feedback:
-            result.proposal, result.source = proposal, "llm"
-            return result
-        result.errors.append(feedback)
-    result.proposal, result.source = template_post(ctx), "template"
-    return result
+    if llm is None:
+        return PostResult(proposal=template_post(ctx), source="template", errors=[])
+
+    def ask(feedback: list[str] | None) -> dict:
+        raw = llm.complete_json(build_post_prompt(ctx, feedback), schema, prompt_version=PROMPT_VERSION)
+        return {**raw, **ctx.facts()}  # the facts are code's, whatever the model copied
+
+    outcome = retry_then_fallback(ask, lambda proposal: check_post(ctx, proposal, schema), lambda: template_post(ctx),
+                                  retries=max_attempts - 1, event="post_llm")
+    return PostResult(proposal=outcome.value, source="llm" if outcome.from_llm else "template",
+                      attempts=outcome.attempts, errors=outcome.errors)
 
 
 # ---------------------------------------------------------------- the graph

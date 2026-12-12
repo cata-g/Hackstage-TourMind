@@ -5,8 +5,9 @@ WORKDIR /app
 
 # packages/ and contracts/ come from compose `additional_contexts`
 COPY --from=packages tourmind_common /packages/tourmind_common
+COPY --from=packages llm /packages/llm
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt /packages/tourmind_common
+RUN pip install --no-cache-dir -r requirements.txt /packages/tourmind_common /packages/llm
 
 COPY --from=contracts . /contracts
 COPY . .

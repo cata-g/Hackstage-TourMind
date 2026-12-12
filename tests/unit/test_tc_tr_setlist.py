@@ -3,10 +3,10 @@ import copy
 from datetime import date
 
 import pytest
+from llm import FakeLLM
 
 from radar import setlist as sl
 from tests.support.radar_data import CLUJ_REACTIONS, SONGS
-from tests.support.scripted_llm import ScriptedLLM as FakeLLM
 
 BRASOV_ID = "00000000-0000-4000-8000-000000000044"
 
@@ -134,9 +134,25 @@ def test_llm_second_attempt_fixes_it():
 
 
 def test_llm_unavailable_goes_straight_to_rules():
-    llm = FakeLLM(TimeoutError("10 s"), CASE_STUDY)
+    llm = FakeLLM.unavailable()
     result = sl.propose_setlist(make_ctx(), llm)
     assert (result.source, result.attempts, len(llm.prompts)) == ("rules", 1, 1)
+    assert result.errors == [["LLM indisponibil: timeout"]]
+
+
+def test_recorded_answer_is_accepted():
+    result = sl.propose_setlist(make_ctx(), FakeLLM.recorded("tr_setlist_brasov"))
+    assert (result.source, result.attempts) == ("llm", 1) and result.proposal["setlist"] == CASE_STUDY["setlist"]
+
+
+def test_broken_json_then_rules():
+    result = sl.propose_setlist(make_ctx(), FakeLLM.invalid(times=2))
+    assert (result.source, result.attempts) == ("rules", 2) and result.errors[1][0].startswith("JSON invalid")
+
+
+def test_no_llm_configured_uses_the_rules():
+    result = sl.propose_setlist(make_ctx(), None)
+    assert (result.source, result.attempts, result.proposal) == ("rules", 0, sl.rule_based(make_ctx()))
 
 
 def test_tc_tr_18_no_played_concert_is_inactive():

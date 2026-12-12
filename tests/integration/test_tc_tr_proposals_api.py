@@ -18,6 +18,7 @@ import pytest
 import uvicorn
 from fastapi import Request
 from jsonschema.validators import Draft202012Validator
+from llm import FakeLLM, LLMUnavailable
 from tourmind_common import jobs
 
 from app.config import Settings
@@ -26,7 +27,6 @@ from app.radar.access import current_user_id
 from radar.proposals import run_radar_proposals
 from tests.support.db import db_url  # noqa: F401  (fixture)
 from tests.support.radar_data import seed_live_concert_and_teaser, seed_radar, seed_setlists, seed_zone_totals
-from tests.support.scripted_llm import ScriptedLLM
 from worker.handlers.radar import handle_radar_proposals
 
 pytestmark = pytest.mark.integration
@@ -88,7 +88,10 @@ def proposed(db_url, world, tm):
     resp = tm.post(f"/api/concerts/{world['concerts']['ecou-brasov']}/proposals")
     assert resp.status_code == 202, resp.text
     job_id = resp.json()["job_id"]
-    llm = ScriptedLLM(TimeoutError("10 s"), {"caption": CAPTION, "hashtags": ["#ArtistX", "#Ecou", "#Brasov"]})
+    llm = FakeLLM(LLMUnavailable("timeout"), {
+        "target_concert_id": str(world["concerts"]["ecou-brasov"]), "source_concert_id": None, "teaser_render_id": None,
+        "caption": CAPTION, "hashtags": ["#ArtistX", "#Ecou", "#Brasov"], "platforms": ["instagram_reels", "tiktok"],
+        "proposed_at": "2027-03-02T19:00:00+02:00", "targeting_note": "Promovează în zona Brașov.", "note": None})
     with psycopg.connect(db_url, autocommit=True) as conn:
         assert jobs.run_once(conn, {"radar_proposals": lambda job: handle_radar_proposals(job, db_url, llm)})
         status, error = conn.execute("SELECT status, error FROM jobs WHERE id = %s", (job_id,)).fetchone()
