@@ -855,8 +855,8 @@ paths:
       tags:
       - rider
       summary: Get Audit
-      description: 'The checks (red first), the totals and the stage plot (21 §8);
-        the email comes with #37.'
+      description: The checks (red first), the totals, the stage plot and the email
+        draft (21 §8).
       operationId: get_audit_api_rider_audits__audit_id__get
       parameters:
       - name: audit_id
@@ -875,6 +875,43 @@ paths:
                 type: object
                 additionalProperties: true
                 title: Response Get Audit Api Rider Audits  Audit Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/rider-emails/{email_id}:
+    patch:
+      tags:
+      - rider
+      summary: Patch Email
+      description: The tour manager's edits and what they did with it (`copied` /
+        `opened_mailto`); never sent (21 §5.4).
+      operationId: patch_email_api_rider_emails__email_id__patch
+      parameters:
+      - name: email_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Email Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmailPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Email Api Rider Emails  Email Id  Patch
         '422':
           description: Validation Error
           content:
@@ -1280,6 +1317,27 @@ components:
       required:
       - decision
       title: Decision
+    EmailPatch:
+      properties:
+        body:
+          anyOf:
+          - type: string
+            maxLength: 20000
+            minLength: 1
+          - type: 'null'
+          title: Body
+        status:
+          anyOf:
+          - type: string
+            enum:
+            - draft
+            - copied
+            - opened_mailto
+          - type: 'null'
+          title: Status
+      additionalProperties: false
+      type: object
+      title: EmailPatch
     FanSessionIn:
       properties:
         concert_code:

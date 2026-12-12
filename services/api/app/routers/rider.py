@@ -1,12 +1,13 @@
-"""Rider Auditor (PRD 21 §7, #35-#37): the tour rider and its extraction (#35), the audits (#36)."""
+"""Rider Auditor (PRD 21 §7, #35-#37): the tour rider and its extraction (#35), the audits (#36), the email (#37)."""
 import asyncio
 import io
 import uuid
+from typing import Literal
 from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from tourmind_common.jobs import aenqueue
 
 from app import storage
@@ -143,7 +144,8 @@ async def start_audit(concert_id: UUID, body: AuditIn | None = None, conn: psyco
     elif (await (await conn.execute("SELECT 1 FROM venues WHERE id = %s", (venue_id,))).fetchone()) is None:
         raise HTTPException(404, detail="nu există")
     job_id = await aenqueue(conn, "rider_audit", {"rider_id": str(rider[0]), "concert_id": str(concert_id),
-                                                  "venue_id": str(venue_id)}, concert_id=concert_id)
+                                                  "venue_id": str(venue_id), "requested_by": str(access.user_id)},
+                            concert_id=concert_id)
     return {"job_id": job_id, "rider_id": str(rider[0]), "concert_id": str(concert_id), "venue_id": str(venue_id)}
 
 
@@ -172,7 +174,7 @@ async def audit_tour(conn: psycopg.AsyncConnection, audit_id: UUID) -> UUID:
 @router.get("/rider-audits/{audit_id}")
 async def get_audit(audit_id: UUID, conn: psycopg.AsyncConnection = Depends(get_conn),
                     user_id: UUID = CurrentUser) -> dict:
-    """The checks (red first), the totals and the stage plot (21 §8); the email comes with #37."""
+    """The checks (red first), the totals, the stage plot and the email draft (21 §8)."""
     access = await tour_access(conn, await audit_tour(conn, audit_id), user_id, READERS)
     cur = await conn.execute(
         "SELECT a.status, a.counts, a.stage_plot, a.error, a.created_at, a.rider_id, r.version, a.concert_id, c.code,"
@@ -191,8 +193,38 @@ async def get_audit(audit_id: UUID, conn: psycopg.AsyncConnection = Depends(get_
                "resolved_note": r[7], "category": r[8], "item_normalized": r[9], "qty": r[10], "source_page": r[11],
                "brought_by_band": r[12]} for r in await cur.fetchall()]
     checks.sort(key=lambda c: STATUS_ORDER[c["status"]])  # stable: page, category, label inside each colour
+    cur = await conn.execute("SELECT id, to_email, subject, body, status FROM rider_emails WHERE audit_id = %s"
+                             " ORDER BY created_at DESC LIMIT 1", (audit_id,))
+    row = await cur.fetchone()
+    email = None if row is None else {"id": str(row[0]), "to_email": row[1], "subject": row[2], "body": row[3],
+                                      "status": row[4]}
     return {"id": str(audit_id), "status": status, "error": error, "counts": counts, "stage_plot": plot,
             "created_at": created_at.isoformat(), "rider": {"id": str(rider_id), "version": version},
             "concert": {"id": str(concert_id), "code": code, "date": day.isoformat()},
             "venue": {"id": str(venue_id), "name": venue_name, "city": city},
-            "can_edit": access.role == "tour_manager", "checks": checks, "email": None}
+            "can_edit": access.role == "tour_manager", "checks": checks, "email": email}
+
+
+# ------------------------------------------------------------------------------------------- email (#37)
+class EmailPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    body: str | None = Field(default=None, min_length=1, max_length=20000)
+    status: Literal["draft", "copied", "opened_mailto"] | None = None
+
+
+@router.patch("/rider-emails/{email_id}")
+async def patch_email(email_id: UUID, patch: EmailPatch, conn: psycopg.AsyncConnection = Depends(get_conn),
+                      user_id: UUID = CurrentUser) -> dict:
+    """The tour manager's edits and what they did with it (`copied` / `opened_mailto`); never sent (21 §5.4)."""
+    cur = await conn.execute("SELECT c.tour_id FROM rider_emails e JOIN rider_audits a ON a.id = e.audit_id"
+                             " JOIN concerts c ON c.id = a.concert_id WHERE e.id = %s", (email_id,))
+    row = await cur.fetchone()
+    if row is None:
+        raise HTTPException(404, detail="nu există")
+    await tour_access(conn, row[0], user_id, ("tour_manager",))
+    cur = await conn.execute(
+        "UPDATE rider_emails SET body = coalesce(%s, body), status = coalesce(%s, status) WHERE id = %s"
+        " RETURNING id, to_email, subject, body, status", (patch.body, patch.status, email_id))
+    r = await cur.fetchone()
+    return {"id": str(r[0]), "to_email": r[1], "subject": r[2], "body": r[3], "status": r[4]}

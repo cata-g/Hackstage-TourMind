@@ -79,6 +79,9 @@ def world(db_url):
             " SELECT %s, id, venue_id, 'done', '{}', '{\"stage\": {\"width_m\": 12, \"depth_m\": 7}, \"elements\": []}'"
             " FROM concerts WHERE id = %s RETURNING id",
             (data["rider_id"], data["concerts"]["ecou-cluj"])).fetchone()[0]
+        data["email_id"] = conn.execute(
+            "INSERT INTO rider_emails (audit_id, to_email, subject, body) VALUES (%s, NULL, 'subiect', 'text')"
+            " RETURNING id", (data["audit_id"],)).fetchone()[0]
         data["role_users"] = role_users
         data["media_id"] = media_id
         return data
