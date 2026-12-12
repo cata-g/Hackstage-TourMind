@@ -13,6 +13,7 @@ help:
 	@echo down          - stop the stack, keep volumes
 	@echo test-deps     - install the python test dependencies
 	@echo test          - U + I + A tests, needs make infra
+	@echo test-e2e      - Playwright smoke and E tests (apps/web)
 	@echo migrate seed reset check-testdata gen-types test-e2e eval perf
 
 up:
@@ -52,8 +53,9 @@ check-testdata:
 gen-types:
 	@echo not implemented yet - see issue 3
 
+# Playwright (T00 §2): needs Node 22 and `npx playwright install --with-deps chromium webkit` once in apps/web
 test-e2e:
-	@echo not implemented yet - see issue 6
+	npm --prefix apps/web run test:e2e
 
 eval:
 	$(PY) -m pytest -m llm
