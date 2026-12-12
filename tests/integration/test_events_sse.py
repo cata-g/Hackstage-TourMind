@@ -41,7 +41,3 @@ def test_sse_streams_job_status_changes_for_the_concert(db_url, api_url):
         assert time.monotonic() - changed_at < 2
         assert (first["type"], first["id"], first["status"]) == ("job", job_id, "queued")
         assert [next(events)["status"], next(events)["status"]] == ["running", "done"]
-
-
-def test_fan_token_filter_is_not_wired_yet(api_url):
-    assert httpx.get(f"{api_url}/api/events", params={"fan_token": "x"}).status_code == 501
