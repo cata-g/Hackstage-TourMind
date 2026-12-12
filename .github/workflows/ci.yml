@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # make test (U + I + A) against postgres, minio and mailpit from docker-compose
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: tests/requirements.txt
+
+      - uses: docker/setup-buildx-action@v3
+
+      # MinIO is compiled from source (no official image any more); cache it so PRs don't rebuild it
+      - name: Build MinIO image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: infra/minio
+          tags: tourmind/minio:RELEASE.2025-10-15T17-29-55Z
+          load: true
+          cache-from: type=gha,scope=minio
+          cache-to: type=gha,scope=minio,mode=max
+
+      - name: Start services
+        run: |
+          docker compose up -d --wait postgres minio mailpit
+          docker compose run --rm --build minio-init
+
+      - run: make test-deps
+      - run: make test
+
+      - name: Service logs
+        if: failure()
+        run: docker compose logs
+
+  # the whole stack builds and every service reports healthy
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build MinIO image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: infra/minio
+          tags: tourmind/minio:RELEASE.2025-10-15T17-29-55Z
+          load: true
+          cache-from: type=gha,scope=minio
+          cache-to: type=gha,scope=minio,mode=max
+      - run: docker compose up -d --build --wait
+      - run: |
+          curl -fsS http://localhost:8000/api/health
+          curl -fsS http://localhost:3000/api/health
+          curl -fsS http://localhost:3100/health
+      - name: Service logs
+        if: failure()
+        run: docker compose logs

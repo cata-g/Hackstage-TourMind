@@ -1,0 +1,106 @@
+# TourMind local stack (00 §7). Everything runs locally; no Redis, no n8n.
+# Works without .env (defaults below); copy .env.example to .env to override.
+
+name: tourmind
+
+x-app-env: &app-env
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgresql://${POSTGRES_USER:-tourmind}:${POSTGRES_PASSWORD:-tourmind}@postgres:5432/${POSTGRES_DB:-tourmind}
+    MINIO_ENDPOINT: http://minio:9000
+    MINIO_PUBLIC_ENDPOINT: ${MINIO_PUBLIC_ENDPOINT:-http://localhost:9000}
+    MINIO_ROOT_USER: ${MINIO_ROOT_USER:-tourmind}
+    MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-tourmind-secret}
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tourmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tourmind}
+      POSTGRES_DB: ${POSTGRES_DB:-tourmind}
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  minio:
+    build: infra/minio
+    image: tourmind/minio:RELEASE.2025-10-15T17-29-55Z
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-tourmind}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-tourmind-secret}
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # one-shot: creates the 6 private buckets from 02 §4
+  minio-init:
+    build: infra/minio-init
+    environment:
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-tourmind}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-tourmind-secret}
+    depends_on:
+      minio: { condition: service_healthy }
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:v1.24
+    ports: ["8025:8025", "1025:1025"]
+
+  api:
+    build: services/api
+    <<: *app-env
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build: services/worker
+    <<: *app-env
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+
+  video:
+    build: services/video
+    <<: *app-env
+    ports: ["3100:3100"]
+    depends_on:
+      minio-init: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3100/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: apps/web
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports: ["3000:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  miniodata:

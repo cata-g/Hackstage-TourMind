@@ -102,7 +102,7 @@ Totul rulează local, într-un `docker-compose`. Diagrama completă e pe [Whiteb
 | Frontend | Next.js (TypeScript) | pagina fanului din QR, dashboard, ecranele agenților, Remotion Player pentru preview |
 | API | FastAPI (Python) | autentificare, URL-uri presemnate, job-uri, endpoint-urile agenților, SSE pentru progres |
 | Bază de date | Postgres + pgvector | toate datele; pgvector pentru indexul RAG al Crew Copilot |
-| Fișiere | MinIO (compatibil S3) | clipuri, poze, PDF-uri, randări, asset-uri |
+| Fișiere | MinIO (compatibil S3), compilat din sursă (§12) | clipuri, poze, PDF-uri, randări, asset-uri |
 | Worker Python | Python + LangGraph | pașii Tour Memory și agenții; preia job-uri din tabelul `jobs` |
 | Worker video | Node + Remotion | compoziția finală a clipurilor și a pozelor |
 | LLM | prin API (modelul se alege la ora 0) | regizor, structurare rider, rezumate, RAG, recomandări; output structurat (JSON Schema) |
@@ -191,6 +191,7 @@ T1 sau T2 stă la laptop pe toată durata. Video-ul de rezervă al întregului d
 | Rețea instabilă la eveniment | LLM-ul sau harta nu răspund | mod demo cu răspunsuri salvate; hartă SVG offline |
 | T2 e supraîncărcat | agenții nu se termină | ordinea de tăiere din §4; T1 preia Crew Copilot după Tour Memory |
 | Drepturi asupra footage-ului și muzicii | risc juridic și de imagine | doar materiale cu acord (§9); muzică cu drepturi clarificate |
+| MinIO nu mai are imagini sau binare oficiale (Docker Hub, quay.io, `dl.min.io`), iar repo-ul upstream e arhivat | fără patch-uri de securitate; prima construire durează câteva minute | la demo: compilat din sursă, fixat pe `RELEASE.2025-10-15T17-29-55Z` (`infra/minio/`), totul pe rețeaua locală; în producție: se reevaluează un alt server compatibil S3 (codul vorbește doar S3, deci schimbarea nu atinge aplicația) |
 
 ## 13. Model de business (pentru pitch, estimativ)
 

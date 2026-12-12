@@ -1,0 +1,39 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# node
+node_modules/
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# test output
+playwright-report/
+test-results/
+coverage/
+
+# large test media (kept on the team drive, see testdata/README.md)
+testdata/footage/**/*
+!testdata/footage/MANIFEST.json
+testdata/reference/*.wav
+
+# os / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
