@@ -218,6 +218,103 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HTTPValidationError'
+  /api/uploads/presign:
+    post:
+      tags:
+      - media
+      summary: Presign
+      description: '`{media_id, put_url, expires_at}`; checks the session, `uploads_open`
+        and the limits of 10 §6 (TMI-03, TMI-04).'
+      operationId: presign_api_uploads_presign_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresignIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Presign Api Uploads Presign Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/media/{media_id}/complete:
+    post:
+      tags:
+      - media
+      summary: Complete
+      description: Confirms the upload and starts `ingest_media` (once, however many
+        times it is called).
+      operationId: complete_api_media__media_id__complete_post
+      parameters:
+      - name: media_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Media Id
+      responses:
+        '202':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Complete Api Media  Media Id  Complete Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/concerts/{concert_id}:
+    patch:
+      tags:
+      - media
+      summary: Patch Concert
+      description: Opens or closes uploads and marks the concert as finished (10 §13;
+        `done` lets Show Report be generated).
+      operationId: patch_concert_api_concerts__concert_id__patch
+      parameters:
+      - name: concert_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Concert Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConcertPatch'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Patch Concert Api Concerts  Concert Id  Patch
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
   /api/songs/{song_id}/reference:
     post:
       tags:
@@ -790,6 +887,25 @@ components:
       required:
       - file
       title: Body_upload_reference_api_songs__song_id__reference_post
+    ConcertPatch:
+      properties:
+        uploads_open:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Uploads Open
+        status:
+          anyOf:
+          - type: string
+            enum:
+            - planned
+            - today
+            - done
+          - type: 'null'
+          title: Status
+      additionalProperties: false
+      type: object
+      title: ConcertPatch
     CostsPatch:
       properties:
         cost_total_ron:
@@ -948,6 +1064,34 @@ components:
       - song_id
       - start_t
       title: PerformedSongIn
+    PresignIn:
+      properties:
+        concert_id:
+          type: string
+          format: uuid
+          title: Concert Id
+        filename:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Filename
+        mime:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Mime
+        size:
+          type: integer
+          exclusiveMinimum: 0.0
+          title: Size
+      additionalProperties: false
+      type: object
+      required:
+      - concert_id
+      - filename
+      - mime
+      - size
+      title: PresignIn
     ValidationError:
       properties:
         loc:
