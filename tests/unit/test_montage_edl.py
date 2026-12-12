@@ -71,7 +71,7 @@ def test_the_row_records_how_it_was_made():
     from montage.fallback import rule_based
     by_model = build_edl(inp, direct(inp, FakeLLM(rule_based(inp, participants=people)[0]), participants=people),
                          context(inp))
-    assert (by_model.model, by_model.fallback_used, by_model.prompt_version) == ("FakeLLM", False, "director_v1")
+    assert (by_model.model, by_model.fallback_used, by_model.prompt_version) == ("FakeLLM", False, "director_v2")
     by_rules = build_edl(inp, direct(inp, FakeLLM.invalid(2), participants=people), context(inp))
     assert (by_rules.model, by_rules.fallback_used) == (None, True)
     assert by_rules.validation["ok"] is True and set(by_rules.validation) == {"ok", "blocking", "warnings", "skipped", "uncovered_slots"}

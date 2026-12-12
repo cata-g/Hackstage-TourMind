@@ -16,6 +16,7 @@ x-app-env: &app-env
     SMTP_HOST: mailpit
     SMTP_PORT: "1025"
     DEV_TOOLS: ${DEV_TOOLS:-0}  # 1 = /dev test page on the API (local only)
+    RENDER_SCALE: ${RENDER_SCALE:-1}  # 0.6667 = 720p previews (faster renders on a laptop)
 
 services:
   postgres:

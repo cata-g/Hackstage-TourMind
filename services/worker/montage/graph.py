@@ -7,9 +7,8 @@ points for the next issues (nothing is implemented here):
 """
 from __future__ import annotations
 
-import math
-
 import json
+import math
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -36,6 +35,16 @@ RULES = {
     "aftermovie": {"max_uses_per_media": 2, "photo_share_max": 0.3},
 }
 MODES = {"personal_clip": "fan", "teaser": "tour", "aftermovie": "tour"}
+
+
+def target_for(kind: str) -> dict:
+    """The result size; RENDER_SCALE (e.g. 0.6667 → 720p) makes faster previews on a laptop, the default is full size."""
+    target = dict(TARGETS[kind])
+    scale = float(os.environ.get("RENDER_SCALE") or 1)
+    if scale != 1:
+        for k in ("width", "height"):
+            target[k] = max(2, 2 * round(target[k] * scale / 2))  # H.264 4:2:0 needs even sizes
+    return target
 
 
 class NoMaterial(Exception):
@@ -86,7 +95,7 @@ def build_graph(conn, mc):
 
     def n_load_context(state: MontageState) -> dict:
         return {"ctx": load_context(conn, mc, state["concert_id"]), "mode": MODES[state["kind"]],
-                "target": dict(TARGETS[state["kind"]])}
+                "target": target_for(state["kind"])}
 
     def n_select_segment(state: MontageState) -> dict:
         ctx, kind = state["ctx"], state["kind"]
