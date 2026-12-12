@@ -1,4 +1,4 @@
-"""Rider Auditor (PRD 21 §7, #35-#37): the tour rider and its extraction (#35)."""
+"""Rider Auditor (PRD 21 §7, #35-#37): the tour rider and its extraction (#35), the audits (#36)."""
 import asyncio
 import io
 import uuid
@@ -6,6 +6,7 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, ConfigDict
 from tourmind_common.jobs import aenqueue
 
 from app import storage
@@ -95,7 +96,7 @@ async def get_rider(rider_id: UUID, request: Request, conn: psycopg.AsyncConnect
     version, status, extraction, error, created_at, title, key = await cur.fetchone()
     cur = await conn.execute(
         "SELECT id, category, item, item_normalized, qty, channel, spec, brought_by_band, notes, source_page"
-        " FROM rider_items WHERE rider_id = %s ORDER BY source_page NULLS LAST, created_at, id", (rider_id,))
+        " FROM rider_items WHERE rider_id = %s ORDER BY source_page NULLS LAST, category, item", (rider_id,))
     items = [{"id": str(r[0]), "category": r[1], "item": r[2], "item_normalized": r[3], "qty": r[4], "channel": r[5],
               "spec": r[6], "brought_by_band": r[7], "notes": r[8], "source_page": r[9],
               "checked": r[1] not in NOT_CHECKED} for r in await cur.fetchall()]
@@ -104,3 +105,94 @@ async def get_rider(rider_id: UUID, request: Request, conn: psycopg.AsyncConnect
             "message": message, "extraction": extraction, "created_at": created_at.isoformat(),
             "document": {"title": title, "url": storage.presign_get("documents", key, settings=request.app.state.settings)},
             "items": items}
+
+
+# ------------------------------------------------------------------------------------------- audits (#36)
+NO_RIDER = "Încarcă întâi rider-ul turneului."
+RIDER_NOT_READY = "Rider-ul nu e extras încă (sau extragerea a eșuat)."
+STATUS_ORDER = {"red": 0, "yellow": 1, "green": 2}
+
+
+class AuditIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rider_id: UUID | None = None  # default: the newest extracted version of the tour rider
+    venue_id: UUID | None = None  # default: the concert's venue (another one from Tour Planner, 24)
+
+
+@router.post("/concerts/{concert_id}/rider-audits", status_code=202)
+async def start_audit(concert_id: UUID, body: AuditIn | None = None, conn: psycopg.AsyncConnection = Depends(get_conn),
+                      access: Access = Depends(require_role("tour_manager"))) -> dict:
+    """Starts `rider_audit` (21 §5.2) for the concert: the rider against the venue's sheet."""
+    body = body or AuditIn()
+    if body.rider_id:
+        cur = await conn.execute("SELECT id, status FROM riders WHERE id = %s AND tour_id = %s",
+                                 (body.rider_id, access.tour_id))
+    else:
+        cur = await conn.execute("SELECT id, status FROM riders WHERE tour_id = %s AND status = 'done'"
+                                 " ORDER BY version DESC LIMIT 1", (access.tour_id,))
+    rider = await cur.fetchone()
+    if rider is None:
+        raise HTTPException(404 if body.rider_id else 409, detail="nu există" if body.rider_id else NO_RIDER)
+    if rider[1] != "done":
+        raise HTTPException(409, detail=RIDER_NOT_READY)
+    venue_id = body.venue_id
+    if venue_id is None:
+        cur = await conn.execute("SELECT venue_id FROM concerts WHERE id = %s", (concert_id,))
+        venue_id = (await cur.fetchone())[0]
+    elif (await (await conn.execute("SELECT 1 FROM venues WHERE id = %s", (venue_id,))).fetchone()) is None:
+        raise HTTPException(404, detail="nu există")
+    job_id = await aenqueue(conn, "rider_audit", {"rider_id": str(rider[0]), "concert_id": str(concert_id),
+                                                  "venue_id": str(venue_id)}, concert_id=concert_id)
+    return {"job_id": job_id, "rider_id": str(rider[0]), "concert_id": str(concert_id), "venue_id": str(venue_id)}
+
+
+@router.get("/concerts/{concert_id}/rider-audits")
+async def list_audits(concert_id: UUID, conn: psycopg.AsyncConnection = Depends(get_conn),
+                      _access: Access = Depends(require_role(*READERS))) -> dict:
+    """The audits of the concert, newest first (the page opens the newest)."""
+    cur = await conn.execute(
+        "SELECT a.id, a.status, a.counts, a.error, a.created_at, r.version, v.name, v.city"
+        " FROM rider_audits a JOIN riders r ON r.id = a.rider_id JOIN venues v ON v.id = a.venue_id"
+        " WHERE a.concert_id = %s ORDER BY a.created_at DESC", (concert_id,))
+    return {"concert_id": str(concert_id), "audits": [
+        {"id": str(r[0]), "status": r[1], "counts": r[2], "error": r[3], "created_at": r[4].isoformat(),
+         "rider_version": r[5], "venue": {"name": r[6], "city": r[7]}} for r in await cur.fetchall()]}
+
+
+async def audit_tour(conn: psycopg.AsyncConnection, audit_id: UUID) -> UUID:
+    cur = await conn.execute("SELECT c.tour_id FROM rider_audits a JOIN concerts c ON c.id = a.concert_id"
+                             " WHERE a.id = %s", (audit_id,))
+    row = await cur.fetchone()
+    if row is None:
+        raise HTTPException(404, detail="nu există")
+    return row[0]
+
+
+@router.get("/rider-audits/{audit_id}")
+async def get_audit(audit_id: UUID, conn: psycopg.AsyncConnection = Depends(get_conn),
+                    user_id: UUID = CurrentUser) -> dict:
+    """The checks (red first), the totals and the stage plot (21 §8); the email comes with #37."""
+    access = await tour_access(conn, await audit_tour(conn, audit_id), user_id, READERS)
+    cur = await conn.execute(
+        "SELECT a.status, a.counts, a.stage_plot, a.error, a.created_at, a.rider_id, r.version, a.concert_id, c.code,"
+        " c.date, v.id, v.name, v.city"
+        " FROM rider_audits a JOIN riders r ON r.id = a.rider_id JOIN concerts c ON c.id = a.concert_id"
+        " JOIN venues v ON v.id = a.venue_id WHERE a.id = %s", (audit_id,))
+    (status, counts, plot, error, created_at, rider_id, version, concert_id, code, day, venue_id, venue_name,
+     city) = await cur.fetchone()
+    cur = await conn.execute(
+        "SELECT k.id, k.rider_item_id, k.requirement_label, k.status, k.venue_value, k.reason, k.resolved_at,"
+        " k.resolved_note, i.category, i.item_normalized, i.qty, i.source_page, i.brought_by_band"
+        " FROM rider_checks k LEFT JOIN rider_items i ON i.id = k.rider_item_id WHERE k.audit_id = %s"
+        " ORDER BY i.source_page NULLS LAST, i.category, k.requirement_label", (audit_id,))
+    checks = [{"id": str(r[0]), "rider_item_id": str(r[1]) if r[1] else None, "label": r[2], "status": r[3],
+               "venue_value": r[4], "reason": r[5], "resolved_at": r[6].isoformat() if r[6] else None,
+               "resolved_note": r[7], "category": r[8], "item_normalized": r[9], "qty": r[10], "source_page": r[11],
+               "brought_by_band": r[12]} for r in await cur.fetchall()]
+    checks.sort(key=lambda c: STATUS_ORDER[c["status"]])  # stable: page, category, label inside each colour
+    return {"id": str(audit_id), "status": status, "error": error, "counts": counts, "stage_plot": plot,
+            "created_at": created_at.isoformat(), "rider": {"id": str(rider_id), "version": version},
+            "concert": {"id": str(concert_id), "code": code, "date": day.isoformat()},
+            "venue": {"id": str(venue_id), "name": venue_name, "city": city},
+            "can_edit": access.role == "tour_manager", "checks": checks, "email": None}

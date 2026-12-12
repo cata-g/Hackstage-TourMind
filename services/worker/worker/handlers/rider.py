@@ -1,4 +1,5 @@
-"""Rider Auditor jobs (PRD 21): `rider_extract` reads the rider PDF and stores its requirements (#35)."""
+"""Rider Auditor jobs (PRD 21): `rider_extract` reads the rider PDF and stores its requirements (#35);
+`rider_audit` compares them with a venue sheet and draws the stage plot (#36)."""
 import os
 
 import psycopg
@@ -6,6 +7,7 @@ from llm import client_from_env
 from tourmind_common.jobs import Job, register
 from tourmind_common.storage import client_from_env as minio_from_env
 
+from rider import audit
 from rider.extract import extract, save
 
 
@@ -34,3 +36,16 @@ def rider_extract(job: Job) -> None:
         if row is None:
             raise ValueError(f"rider {rider_id} not found")
         save(conn, rider_id, extract(read_document(row[0]), llm_client()))
+
+
+@register("rider_audit")
+def rider_audit(job: Job) -> None:
+    p = job.payload
+    if not all(p.get(k) for k in ("rider_id", "concert_id", "venue_id")):
+        raise ValueError("rider_audit needs rider_id, concert_id and venue_id")
+    with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True) as conn:
+        try:
+            audit.run(conn, p["rider_id"], p["concert_id"], p["venue_id"])
+        except Exception as exc:
+            audit.record_failure(conn, p["rider_id"], p["concert_id"], p["venue_id"], f"{type(exc).__name__}: {exc}")
+            raise

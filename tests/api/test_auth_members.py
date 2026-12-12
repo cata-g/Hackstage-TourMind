@@ -74,6 +74,11 @@ def world(db_url):
         data["rider_id"] = conn.execute(
             "INSERT INTO riders (tour_id, document_id, version) VALUES (%s, %s, 1) RETURNING id",
             (data["tour"], document)).fetchone()[0]
+        data["audit_id"] = conn.execute(
+            "INSERT INTO rider_audits (rider_id, concert_id, venue_id, status, counts, stage_plot)"
+            " SELECT %s, id, venue_id, 'done', '{}', '{\"stage\": {\"width_m\": 12, \"depth_m\": 7}, \"elements\": []}'"
+            " FROM concerts WHERE id = %s RETURNING id",
+            (data["rider_id"], data["concerts"]["ecou-cluj"])).fetchone()[0]
         data["role_users"] = role_users
         data["media_id"] = media_id
         return data

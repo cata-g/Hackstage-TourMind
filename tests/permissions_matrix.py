@@ -205,6 +205,30 @@ UPCOMING_MATRIX: list[MatrixRow] = [
         allowed_roles=frozenset({"tour_manager", "artist", "crew"}),
         build_path=lambda w: f"/api/riders/{w['rider_id']}",
     ),
+    MatrixRow(
+        action="rider_audit_start",
+        method="POST",
+        route_template="/api/concerts/{concert_id}/rider-audits",
+        allowed_roles=frozenset({"tour_manager"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/rider-audits",
+        body={},
+        # the matrix rider is not extracted: the business rule answers 409, which still proves the role was allowed
+        ok_statuses=frozenset({202, 409}),
+    ),
+    MatrixRow(
+        action="rider_audits_list",
+        method="GET",
+        route_template="/api/concerts/{concert_id}/rider-audits",
+        allowed_roles=frozenset({"tour_manager", "artist", "crew"}),
+        build_path=lambda w: f"/api/concerts/{w['concerts']['ecou-cluj']}/rider-audits",
+    ),
+    MatrixRow(
+        action="rider_audit_read",
+        method="GET",
+        route_template="/api/rider-audits/{audit_id}",
+        allowed_roles=frozenset({"tour_manager", "artist", "crew"}),
+        build_path=lambda w: f"/api/rider-audits/{w['audit_id']}",
+    ),
 ]
 
 
