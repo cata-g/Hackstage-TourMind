@@ -5,6 +5,7 @@ from uuid import UUID
 
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
+from pydantic import BaseModel, Field, model_validator
 from starlette.concurrency import run_in_threadpool
 from tourmind_common import jobs
 
@@ -60,3 +61,85 @@ async def upload_reference(song_id: UUID, request: Request, file: UploadFile, se
         await conn.execute("UPDATE songs SET reference_audio_key = %s WHERE id = %s", (audio_key, song_id))
         job_id = await jobs.aenqueue(conn, "analyze_song", {"song_id": str(song_id)})
     return {"job_id": job_id}
+
+
+
+class PerformedSongIn(BaseModel):
+    position: int = Field(ge=1)
+    song_id: UUID
+    start_t: float = Field(ge=0)
+    end_t: float | None = None  # default: start_t + songs.duration_s
+
+    @model_validator(mode="after")
+    def _end_after_start(self):
+        if self.end_t is not None and self.end_t <= self.start_t:
+            raise ValueError("end_t must be after start_t")
+        return self
+
+
+class PerformedIn(BaseModel):
+    songs: list[PerformedSongIn] = Field(min_length=1)
+
+
+_UPSERT = """
+INSERT INTO setlist_performed (concert_id, position, song_id, start_t, end_t, source)
+SELECT %(concert)s, %(position)s, s.id, %(start_t)s, coalesce(%(end_t)s, %(start_t)s + s.duration_s), 'manual'
+FROM songs s WHERE s.id = %(song)s
+ON CONFLICT (concert_id, position) DO UPDATE
+SET song_id = excluded.song_id, start_t = excluded.start_t, end_t = excluded.end_t, source = 'manual'
+"""
+
+# Clips synced by sound keep their offset inside the song; their place on the concert axis follows start_t (10 §8.4).
+_REPLACE_SYNCED = """
+UPDATE media m SET concert_offset_s = sp.start_t + m.offset_in_song_s
+FROM setlist_performed sp
+WHERE m.concert_id = %(concert)s AND m.status = 'placed' AND m.sync_method IN ('audio_song', 'audio_anchor', 'manual')
+  AND sp.concert_id = m.concert_id AND sp.song_id = m.song_id
+"""
+
+# Media placed by capture time (or image) keep their concert moment; song and offset are looked up again (10 §8.5).
+_RELOCATE_TIMED = """
+UPDATE media m SET song_id = sp.song_id, offset_in_song_s = m.concert_offset_s - sp.start_t
+FROM media m2
+LEFT JOIN LATERAL (
+    SELECT sp2.song_id, sp2.start_t FROM setlist_performed sp2
+    WHERE sp2.concert_id = m2.concert_id AND m2.concert_offset_s BETWEEN sp2.start_t AND sp2.end_t
+    ORDER BY sp2.start_t LIMIT 1
+) sp ON true
+WHERE m.id = m2.id AND m2.concert_id = %(concert)s AND m2.status = 'placed' AND m2.sync_method IN ('exif', 'visual')
+"""
+
+_SHIFT_WINDOWS = """
+UPDATE media_windows w SET concert_t0 = m.concert_offset_s + w.t0, song_id = m.song_id
+FROM media m WHERE w.media_id = m.id AND m.concert_id = %(concert)s AND m.status = 'placed'
+"""
+
+
+@router.put("/concerts/{concert_id}/performed")
+async def put_performed(concert_id: UUID, body: PerformedIn, conn: psycopg.AsyncConnection = Depends(get_conn)):
+    """Song starts entered by the tour manager (TMI-08); placed media follow the new starts.
+
+    TODO(#15): require_role(tour_manager).
+    """
+    p = {"concert": concert_id}
+    async with conn.transaction():
+        cur = await conn.execute("SELECT 1 FROM concerts WHERE id = %(concert)s FOR UPDATE", p)
+        if await cur.fetchone() is None:
+            raise HTTPException(404, "concert not found")
+        for song in body.songs:
+            cur = await conn.execute(_UPSERT, p | {"position": song.position, "song": song.song_id,
+                                                   "start_t": song.start_t, "end_t": song.end_t})
+            if cur.rowcount == 0:
+                raise HTTPException(422, f"unknown song {song.song_id}")
+        for statement in (_REPLACE_SYNCED, _RELOCATE_TIMED, _SHIFT_WINDOWS):
+            await conn.execute(statement, p)
+        job_id = await jobs.aenqueue(conn, "recompute_reactions", {}, concert_id=concert_id)
+        cur = await conn.execute(
+            "SELECT position, song_id, start_t, end_t, source FROM setlist_performed"
+            " WHERE concert_id = %(concert)s ORDER BY position", p)
+        rows = await cur.fetchall()
+    return {
+        "performed": [{"position": r[0], "song_id": str(r[1]), "start_t": float(r[2]), "end_t": float(r[3]),
+                       "source": r[4]} for r in rows],
+        "recompute_job_id": job_id,
+    }
