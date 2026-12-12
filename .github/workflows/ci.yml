@@ -78,3 +78,28 @@ jobs:
       - name: Service logs
         if: failure()
         run: docker compose logs
+
+  # T00 §2: the web pages in real browsers, against mocked API answers (no backend needed).
+  # Chromium on the 1440 × 900 dashboard and a Pixel 7; WebKit on an iPhone 14 for the fan pages.
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright test
+      - name: Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: apps/web/test-results
+          retention-days: 7

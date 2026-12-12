@@ -1,0 +1,110 @@
+/* Show Report (20 §9). One series on one axis: categorical slot 1 of the dataviz reference palette (the same blue as
+   Tour Radar, validated there); the confidence band is that hue at 10%; reference lines and grey bars use text and
+   status tokens. On a phone the charts scroll horizontally. */
+.screen {
+  --series-1: #257de0;
+  --band: rgb(37 125 224 / 0.12);
+  --ref-line: var(--color-muted);
+  --bar-label: 11rem;
+  --bar-value: 9rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.toolbar select { min-height: 36px; padding: 0 var(--space-2); font: inherit; }
+.generate { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.generate button:disabled { opacity: 0.45; cursor: not-allowed; }
+.notice { margin: 0; padding: var(--space-3); border-radius: var(--radius); background: var(--status-grey-bg); color: var(--status-grey-text); }
+
+.head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); }
+.head h2 { margin: 0; }
+.head p { margin: var(--space-1) 0 0; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-3); margin: 0; }
+.tile { padding: var(--space-3) var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.tile dt { font-size: 0.8125rem; color: var(--color-muted); }
+.tile dd { margin: var(--space-1) 0 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.8125rem; }
+.tileValue { font-size: 1.5rem; font-weight: 600; color: var(--color-text); }
+
+.summary { padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: var(--radius); }
+.summary h2 { margin: 0 0 var(--space-2); font-size: 1rem; }
+.summary p { margin: 0; line-height: 1.55; max-width: 75ch; }
+
+.card { margin: 0; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.card h2 { margin: 0 0 var(--space-3); font-size: 1.0625rem; }
+.card h3 { margin: 0 0 var(--space-2); font-size: 0.9375rem; color: var(--color-muted); }
+.twoCols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); }
+.moment { font-size: 1.125rem; font-weight: 600; margin: 0 0 var(--space-3); }
+.momentVideo { width: 100%; max-width: 560px; border-radius: var(--radius); background: #000; }
+
+/* ---------------------------------------------------------------- energy curve */
+
+.chart { position: relative; }
+.chartHead { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-2); }
+.chartLegend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; list-style: none; font-size: 0.8125rem; }
+.chartLegend i { display: inline-block; width: 16px; vertical-align: 2px; margin-right: 4px; }
+.swatchLine { height: 0; border-top: 2px solid var(--series-1); }
+.swatchBand { height: 10px; background: var(--band); vertical-align: -1px !important; }
+.swatchGap { height: 0; border-top: 2px dotted var(--color-border); }
+.linkButton { border: 0; background: none; color: var(--color-accent); font: inherit; font-size: 0.875rem; cursor: pointer; padding: var(--space-1); }
+.scrollX { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.curveSvg { display: block; width: 100%; min-width: 900px; height: auto; }
+.grid { stroke: #eaeef2; stroke-width: 1; }
+.axis { font-size: 11px; fill: var(--color-muted); font-variant-numeric: tabular-nums; }
+.band { fill: var(--band); stroke: none; }
+.line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.songBand { fill: var(--status-grey-bg); }
+.songBandLabel { font-size: 10px; fill: var(--color-text); }
+.crosshair { stroke: var(--color-muted); stroke-width: 1; }
+.marker { fill: var(--series-1); stroke: var(--color-surface); stroke-width: 2; }
+.peak { fill: var(--series-1); stroke: var(--color-surface); stroke-width: 2; }
+.peakLabel { font-size: 11px; font-weight: 600; fill: var(--color-text); paint-order: stroke; stroke: var(--color-surface); stroke-width: 3px; }
+.peakButton { cursor: pointer; outline: none; }
+.peakButton:hover .peak, .peakButton:focus-visible .peak { r: 8px; }
+.tooltip { margin-top: var(--space-1); font-size: 0.8125rem; min-height: 1.2em; }
+.tableScroll { max-height: 360px; overflow: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.table th, .table td { padding: var(--space-1) var(--space-3); border-bottom: 1px solid var(--color-border); text-align: left; }
+.table th { position: sticky; top: 0; background: var(--color-surface); color: var(--color-muted); font-weight: 600; }
+
+/* ---------------------------------------------------------------- reaction per song */
+
+.bars { position: relative; overflow-x: auto; }
+.barsInner { position: relative; min-width: 560px; }
+.barList { margin: 0; padding: 0; list-style: none; }
+.barRow { display: grid; grid-template-columns: var(--bar-label) 1fr var(--bar-value); align-items: center; min-height: 28px; }
+.barName { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: var(--space-2); }
+.barTrack { position: relative; height: 16px; }
+.barFill, .barFillGrey { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 0 4px 4px 0; }
+.barFill { background: var(--series-1); }
+.barFillGrey { background: var(--status-grey-bg); }
+.barValue, .barValueGrey { padding-left: var(--space-2); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.barValue { font-weight: 600; }
+.barValueGrey { color: var(--color-muted); font-style: italic; }
+.meanLine { position: absolute; top: 0; bottom: 0; border-left: 1.5px dashed var(--ref-line); pointer-events: none; z-index: 1; }
+.meanLine span { position: absolute; top: -2px; left: 4px; font-size: 0.75rem; color: var(--color-muted); white-space: nowrap; background: var(--color-surface); padding: 0 2px; }
+.barList { padding-top: 18px; }
+
+/* ---------------------------------------------------------------- issues, clips */
+
+.issues { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.issues li { display: grid; grid-template-columns: 3.5em auto 1fr; align-items: center; gap: var(--space-3); }
+.issueTime { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.modal { width: min(960px, 94vw); border: 0; border-radius: var(--radius); padding: var(--space-4); box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
+.modal::backdrop { background: rgb(0 0 0 / 0.45); }
+.modalHead { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
+.modalHead h2 { margin: 0; font-size: 1.125rem; }
+.clips { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); }
+.clips li { display: flex; flex-direction: column; gap: var(--space-1); font-size: 0.8125rem; }
+.clips video { width: 100%; border-radius: var(--radius); background: #000; aspect-ratio: 9 / 16; max-height: 420px; }
+.noPreview { display: grid; place-items: center; min-height: 160px; background: var(--status-grey-bg); border-radius: var(--radius); }
+
+@media (max-width: 640px) {
+  .screen { --bar-label: 7.5rem; --bar-value: 7.5rem; }
+  .barsInner { min-width: 0; }
+  .barValueGrey { font-size: 0.75rem; }
+  .barName { white-space: normal; overflow: visible; line-height: 1.2; }
+}
